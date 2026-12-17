@@ -144,19 +144,20 @@ function initializeDashboard() {
         <!-- Mark as Prepared / Delivered -->
         ${!isPrepared ? `
           <button class="btn-orange prepare-btn" data-id="${order.id}">
-            Mark as Delivered
+            <svg class="btn-icon" aria-hidden="true" viewBox="0 0 16 16"><path d="M0 3.5A1.5 1.5 0 0 1 1.5 2h9A1.5 1.5 0 0 1 12 3.5V5h1.02a1.5 1.5 0 0 1 1.17.563l1.481 1.85a1.5 1.5 0 0 1 .329.938V10.5a1.5 1.5 0 0 1-1.5 1.5H14a2 2 0 1 1-4 0H5a2 2 0 1 1-3.998-.085A1.5 1.5 0 0 1 0 10.5zm1.294 7.456A2 2 0 0 1 4.732 11h5.536a2 2 0 0 1 .732-.732V3.5a.5.5 0 0 0-.5-.5h-9a.5.5 0 0 0-.5.5v7a.5.5 0 0 0 .294.456M12 10a2 2 0 0 1 1.732 1h.768a.5.5 0 0 0 .5-.5V8.35a.5.5 0 0 0-.11-.312l-1.48-1.85A.5.5 0 0 0 13.02 6H12zm-9 1a1 1 0 1 0 0 2 1 1 0 0 0 0-2m9 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2"/></svg>
+            <span>Mark as Delivered</span>
           </button>` : `
-          <button class="btn-ghost" disabled>Delivered ✓</button>`
+          <button class="btn-ghost" disabled><svg class="btn-icon" aria-hidden="true" viewBox="0 0 16 16"><path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425z"/></svg><span>Delivered</span></button>`
         }
 
         <!-- Payment toggle: one-time only -->
         ${isPaid
-          ? `<button class="btn-pay pay-btn" disabled style="opacity:0.6;cursor:default;">✔ Paid</button>`
-          : `<button class="btn-pay pay-btn" data-id="${order.id}">✔ Mark as Paid</button>`
+          ? `<button class="btn-pay pay-btn" disabled style="opacity:0.6;cursor:default;"><svg class="btn-icon" aria-hidden="true" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/></svg><span>Paid</span></button>`
+          : `<button class="btn-pay pay-btn" data-id="${order.id}"><svg class="btn-icon" aria-hidden="true" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="m10.97 4.97-.02.022-3.473 4.425-2.093-2.094a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05"/></svg><span>Mark as Paid</span></button>`
         }
 
         <!-- Worker WhatsApp to Customer -->
-        <button class="btn-green wa-btn" data-id="${order.id}" style="background-color:#25D366;color:white;border:none;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer;margin-top:8px;width:100%;">WhatsApp Receipt</button>
+        <button class="btn-green wa-btn" data-id="${order.id}" style="background-color:#16A34A;color:white;border:none;border-radius:9px;padding:10px 18px;font-weight:600;cursor:pointer;margin-top:8px;width:100%;"><svg class="btn-icon" aria-hidden="true" viewBox="0 0 16 16"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592"/></svg><span>WhatsApp Receipt</span></button>
       </div>`;
 
     const prepBtn = card.querySelector('.prepare-btn');

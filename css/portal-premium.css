@@ -143,6 +143,69 @@
   margin-bottom: 6px;
 }
 
+.portal-login .portal-heading-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.portal-login .portal-heading-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: #FBF6EC;
+  border: 1px solid rgba(201, 166, 107, 0.45);
+  color: var(--primary);
+  flex: none;
+}
+
+.portal-login .portal-heading-badge svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.portal-login .portal-heading-row h1 {
+  margin: 0;
+}
+
+.portal-login .input-icon-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.portal-login .input-icon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  fill: var(--text-secondary);
+  pointer-events: none;
+  transition: fill 0.16s ease;
+}
+
+.portal-login .input-icon-wrap:focus-within .input-icon {
+  fill: var(--primary);
+}
+
+.portal-login .input-icon-wrap input {
+  padding-left: 38px;
+  margin-bottom: 0;
+}
+
+.portal-login .password-control {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
 .portal-login .portal-content input:focus {
   border-color: var(--primary);
   background: #FFFFFF;
@@ -150,18 +213,31 @@
 }
 
 .portal-login .password-control button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   background: var(--bg-main);
   border: 1px solid var(--border-color);
   color: var(--heading);
   border-radius: 10px;
   font-size: 13px;
   font-weight: 600;
-  min-width: 66px;
+  min-width: 82px;
   min-height: 44px;
   padding: 0 12px;
 }
 
+.portal-login .password-control button:hover {
+  border-color: var(--gold);
+  background: #FBF6EC;
+}
+
 .portal-login .farm-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   background: var(--primary);
   border: 1px solid var(--primary);
   color: #FFFFFF;
@@ -174,6 +250,31 @@
 .portal-login .farm-button:hover:not(:disabled) {
   background: var(--primary-hover);
   border-color: var(--primary-hover);
+}
+
+.portal-login .back-store-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--primary);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.portal-login .back-store-link:hover {
+  color: var(--primary-hover);
+}
+
+.btn-icon {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  fill: currentColor;
+}
+
+.btn-icon[hidden] {
+  display: none !important;
 }
 
 .portal-login .portal-image {
@@ -265,6 +366,10 @@
 }
 
 .portal-dashboard .portal-sidebar .btn-logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   margin-top: auto;
   min-height: 42px;
   width: 100%;
@@ -661,6 +766,10 @@
 
 .portal-dashboard .product-card .edit-btn,
 .portal-dashboard .product-card .delete-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   flex: 1;
   min-height: 38px;
   border-radius: 9px;
@@ -821,6 +930,10 @@
 }
 
 .portal-dashboard .order-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   min-height: 38px;
   border-radius: 9px;
   padding: 8px 14px;

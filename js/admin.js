@@ -198,8 +198,14 @@ function initializeDashboard() {
       ${descHtml}
       ${weightHtml}
       <div class="admin-prod-actions">
-        <button class="btn-ghost edit-btn" data-id="${product.id}">Edit Product</button>
-        <button class="btn-ghost delete-btn" data-id="${product.id}">Delete Product</button>
+        <button class="btn-ghost edit-btn" data-id="${product.id}">
+          <svg class="btn-icon" aria-hidden="true" viewBox="0 0 16 16"><path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/><path fill-rule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"/></svg>
+          <span>Edit Product</span>
+        </button>
+        <button class="btn-ghost delete-btn" data-id="${product.id}">
+          <svg class="btn-icon" aria-hidden="true" viewBox="0 0 16 16"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/><path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/></svg>
+          <span>Delete Product</span>
+        </button>
       </div>`;
 
     row.querySelector('.edit-btn').addEventListener('click', () => openEditModal(product));
@@ -335,21 +341,21 @@ function initializeDashboard() {
 
         <!-- Admin payment toggle: one-time only -->
         ${isPaid
-          ? `<button class="btn-pay pay-btn" disabled style="opacity:0.6;cursor:default;">✔ Paid</button>`
-          : `<button class="btn-pay pay-btn" data-id="${order.id}">✔ Mark as Paid</button>`
+          ? `<button class="btn-pay pay-btn" disabled style="opacity:0.6;cursor:default;"><svg class="btn-icon" aria-hidden="true" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/></svg><span>Paid</span></button>`
+          : `<button class="btn-pay pay-btn" data-id="${order.id}"><svg class="btn-icon" aria-hidden="true" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="m10.97 4.97-.02.022-3.473 4.425-2.093-2.094a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05"/></svg><span>Mark as Paid</span></button>`
         }
 
         <!-- Admin delivery toggle -->
         ${!isPrepared
-          ? `<button class="btn-orange prepare-btn" data-id="${order.id}">Mark as Delivered</button>`
-          : `<button class="btn-ghost" disabled>Delivered ✓</button>`
+          ? `<button class="btn-orange prepare-btn" data-id="${order.id}"><svg class="btn-icon" aria-hidden="true" viewBox="0 0 16 16"><path d="M0 3.5A1.5 1.5 0 0 1 1.5 2h9A1.5 1.5 0 0 1 12 3.5V5h1.02a1.5 1.5 0 0 1 1.17.563l1.481 1.85a1.5 1.5 0 0 1 .329.938V10.5a1.5 1.5 0 0 1-1.5 1.5H14a2 2 0 1 1-4 0H5a2 2 0 1 1-3.998-.085A1.5 1.5 0 0 1 0 10.5zm1.294 7.456A2 2 0 0 1 4.732 11h5.536a2 2 0 0 1 .732-.732V3.5a.5.5 0 0 0-.5-.5h-9a.5.5 0 0 0-.5.5v7a.5.5 0 0 0 .294.456M12 10a2 2 0 0 1 1.732 1h.768a.5.5 0 0 0 .5-.5V8.35a.5.5 0 0 0-.11-.312l-1.48-1.85A.5.5 0 0 0 13.02 6H12zm-9 1a1 1 0 1 0 0 2 1 1 0 0 0 0-2m9 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2"/></svg><span>Mark as Delivered</span></button>`
+          : `<button class="btn-ghost" disabled><svg class="btn-icon" aria-hidden="true" viewBox="0 0 16 16"><path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425z"/></svg><span>Delivered</span></button>`
         }
 
         <!-- Admin WhatsApp to Customer -->
-        <button class="btn-green wa-btn" data-id="${order.id}" style="background-color:#25D366;color:white;border:none;">WhatsApp</button>
+        <button class="btn-green wa-btn" data-id="${order.id}" style="background-color:#16A34A;color:white;border:none;"><svg class="btn-icon" aria-hidden="true" viewBox="0 0 16 16"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592"/></svg><span>WhatsApp</span></button>
 
         <!-- Admin Delete Order -->
-        <button class="btn-ghost delete-order-btn" data-id="${order.id}" style="color:#e8001c; border-color:rgba(232,0,28,0.3); margin-top:8px; width:100%;">Delete Order</button>
+        <button class="btn-ghost delete-order-btn" data-id="${order.id}" style="margin-top:8px; width:100%;"><svg class="btn-icon" aria-hidden="true" viewBox="0 0 16 16"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/><path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/></svg><span>Delete Order</span></button>
       </div>`;
 
     const payBtn   = card.querySelector('.pay-btn');

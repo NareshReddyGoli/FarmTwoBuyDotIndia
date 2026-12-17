@@ -7,12 +7,18 @@ const password = document.getElementById('password');
 const toggle = document.getElementById('show-password');
 const submit = document.getElementById('sign-in');
 const error = document.getElementById('login-error');
-const idleLabel = submit.textContent;
+const submitLabel = submit.querySelector('span') || submit;
+const toggleLabel = toggle.querySelector('span') || toggle;
+const eyeOpen = toggle.querySelector('.eye-open');
+const eyeClosed = toggle.querySelector('.eye-closed');
+const idleLabel = submitLabel.textContent;
 
 toggle.addEventListener('click', () => {
   const visible = password.type === 'password';
   password.type = visible ? 'text' : 'password';
-  toggle.textContent = visible ? 'Hide' : 'Show';
+  toggleLabel.textContent = visible ? 'Hide' : 'Show';
+  if (eyeOpen) eyeOpen.hidden = visible;
+  if (eyeClosed) eyeClosed.hidden = !visible;
   toggle.setAttribute('aria-pressed', String(visible));
 });
 
@@ -26,7 +32,7 @@ form.addEventListener('submit', event => {
     return;
   }
   submit.disabled = true;
-  submit.textContent = 'Signing in…';
+  submitLabel.textContent = 'Signing in…';
   error.hidden = true;
 
   if (verifyStaffCredentials(role, raw, password.value)) {
@@ -37,5 +43,5 @@ form.addEventListener('submit', event => {
   error.textContent = 'Invalid username or password.';
   error.hidden = false;
   submit.disabled = false;
-  submit.textContent = idleLabel;
+  submitLabel.textContent = idleLabel;
 });
