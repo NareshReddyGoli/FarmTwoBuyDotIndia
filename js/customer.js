@@ -1,214 +1,78 @@
-// ============================================================
-// customer.js  –  Customer Shop + Staff Login Modal + Admin Controls
-//  • Products load immediately for all visitors
-//  • Admin logs in via modal → stays on page, sees admin panel
-//  • Admin can add products (addDoc) and delete them (deleteDoc)
-//  • Worker logs in via modal → redirected to worker.html
-//  • Cart sidebar with payment toggle and addDoc order
-// ============================================================
-
-import { db } from './firebase-config.js';
+import { auth, db } from './firebase-config.js';
 import {
   collection, getDocs, getDoc, addDoc, deleteDoc, serverTimestamp, doc, updateDoc, setDoc, onSnapshot, arrayUnion
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-// ── Sync Site Branding ─────────────────────────────────────────
-onSnapshot(doc(db, 'settings', 'branding'), (snapshot) => {
-  if (snapshot.exists()) {
-    const data = snapshot.data();
-    if (data.ownerLogo) {
-      const allDynamicLogos = document.querySelectorAll('#dynamic-owner-logo');
-      allDynamicLogos.forEach(img => img.src = data.ownerLogo);
-    }
-  }
-});
-
-// ── Staff Credentials (simple hardcoded login, no Firebase Auth) ──
-// To change passwords, update the values below:
-const STAFF_CREDENTIALS = {
-  admin:  { username: 'poojan',  password: 'poojan830' },
-  worker: { username: 'worker', password: 'worker321' },
-};
-
+import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
+import { getStaffRole } from './staff-session.js';
 
 // ── Image map ─────────────────────────────────────────────────
-const IMAGE_MAP = {
-  breast:   'images/chicken_breast.png',
-  boneless: 'images/chicken_breast.png',
-  curry:    'images/chicken_curry.png',
-  egg:      'images/eggs.png',
-  keema:    'images/keema.png',
-};
-const DEFAULT_IMG = 'images/chicken_curry.png';
+const PRODUCT_PHOTOS = new Map([
+  ['chicken curry cut', 'curry-cut'],
+  ['original chicken curry cut', 'curry-cut'],
+  ['natu kodi eggs', 'country-eggs'],
+  ['farm fresh classic eggs', 'country-eggs'],
+  ['sonali natu kodi chicken', 'sonali-chicken'],
+  ['chicken pickle', 'chicken-pickle'],
+  ['premium chicken breast', 'chicken-breast'],
+  ['chicken breast', 'chicken-breast'],
+  ['chicken breast boneless', 'chicken-breast'],
+  ['chicken keema mince', 'chicken-keema'],
+  ['chicken keema', 'chicken-keema']
+]);
+
+const LEGACY_PHOTOS = new Map([
+  ['images/chicken_curry.png', 'curry-cut'],
+  ['images/chicken_breast.png', 'chicken-breast'],
+  ['images/eggs.png', 'country-eggs'],
+  ['images/keema.png', 'chicken-keema']
+]);
+
+const DEFAULT_IMG = 'images/logo.jpg';
 
 function getProductImage(product) {
-  if (product.imageUrl) return product.imageUrl;
-  const name = (product.name || '').toLowerCase();
-  for (const [key, path] of Object.entries(IMAGE_MAP)) {
-    if (name.includes(key)) return path;
-  }
-  return DEFAULT_IMG;
+  const name = String(product.name ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const source = product.imageUrl || product.image;
+  const localPhoto = PRODUCT_PHOTOS.get(name) || LEGACY_PHOTOS.get(source);
+  return localPhoto ? `images/${localPhoto}.webp` : source || DEFAULT_IMG;
 }
 
-// ── State ─────────────────────────────────────────────────────
 let cart          = [];
 let productsCache = [];
 let isAdminMode   = false;
 
 // ── DOM refs – Shop ───────────────────────────────────────────
 const productContainer  = document.getElementById('product-container');
-const productContainer2 = document.getElementById('product-container-2');
 const cartItemsWrap     = document.getElementById('cart-items-wrap');
 const cartEmptyMsg      = document.getElementById('cart-empty-msg');
 const cartTotalEl       = document.getElementById('cart-total');
 const cartCountBadge    = document.getElementById('cart-count-badge');
 const placeOrderBtn     = document.getElementById('place-order-btn');
 const cartSidebar       = document.getElementById('cart-sidebar');
-const cartOverlay       = document.getElementById('cart-overlay');
 const cartToggleBtn     = document.getElementById('cart-toggle-btn');
 const cartCloseBtn      = document.getElementById('cart-close-btn');
 
-// ── DOM refs – Staff Modal ────────────────────────────────────
-const workerLoginBtn = document.getElementById('worker-login-btn');
-const adminLoginBtn  = document.getElementById('admin-login-btn');
-const staffLoginBtns = document.getElementById('staff-login-btns');
-const modalTitle     = document.getElementById('modal-title');
-const modalSubtext   = document.getElementById('modal-subtext');
-const adminBadge     = document.getElementById('admin-badge');
-const adminDashLink  = document.getElementById('admin-dashboard-link');
-const adminLogoutBtn = document.getElementById('admin-logout-btn');
-const modalOverlay   = document.getElementById('modal-overlay');
-const loginModal     = document.getElementById('login-modal');
-const modalCloseBtn  = document.getElementById('modal-close-btn');
-const staffLoginForm = document.getElementById('staff-login-form');
-const modalSubmitBtn = document.getElementById('modal-submit-btn');
-const modalError     = document.getElementById('modal-error');
-const usernameInput  = document.getElementById('staff-username');
-const passwordInput  = document.getElementById('staff-password');
-
-let lastAutoFilledRole = null;
-
-// ── DOM refs – Admin Panel ────────────────────────────────────
-const adminPanel     = document.getElementById('admin-panel');
+const adminPanel = document.getElementById('admin-panel');
 const addProductForm = document.getElementById('add-product-form');
-const apfSubmitBtn   = document.getElementById('apf-submit-btn');
-const apfError       = document.getElementById('apf-error');
+const apfSubmitBtn = document.getElementById('apf-submit-btn');
+const apfError = document.getElementById('apf-error');
 
-// ══════════════════════════════════════════════════════
-// SECTION 1 – STAFF LOGIN MODAL
-// ══════════════════════════════════════════════════════
-
-workerLoginBtn.addEventListener('click', () => openModal('worker'));
-adminLoginBtn.addEventListener('click', () => openModal('admin'));
-modalCloseBtn.addEventListener('click', closeModal);
-modalOverlay .addEventListener('click', closeModal);
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
-
-let currentLoginRole = null;
-function openModal(role)  {
-  currentLoginRole = role;
-  modalOverlay.classList.add('open');
-  loginModal.classList.add('open');
-  
-  if (role === 'worker') {
-    modalTitle.innerHTML = '<img src="images/worker.png" style="width:22px;height:22px;vertical-align:middle;margin-right:8px;object-fit:contain;"> Worker Login';
-    modalSubtext.innerHTML = 'For <strong>Workers</strong> only.';
-  } else {
-    modalTitle.innerHTML = '<img src="images/admin.png" style="width:24px;height:24px;vertical-align:middle;margin-right:8px;object-fit:contain;"> Admin Login';
-    modalSubtext.innerHTML = 'For <strong>Admins</strong> only.';
+let stopOwnerProfileListener;
+onAuthStateChanged(auth, async user => {
+  const role = await getStaffRole(user).catch(() => null);
+  if (auth.currentUser !== user) return;
+  isAdminMode = role === 'admin';
+  adminPanel.style.display = isAdminMode ? 'block' : 'none';
+  document.body.classList.toggle('admin-mode', isAdminMode);
+  if (isAdminMode && ['#admin-panel', '#add-product-form'].includes(location.hash)) {
+    document.querySelector(location.hash).scrollIntoView();
   }
-  
-  autofillStaffCredentials(role);
-  usernameInput.focus();
-  clearModalError();
-}
-
-function autofillStaffCredentials(role) {
-  usernameInput.value = '';
-  passwordInput.value = '';
-  lastAutoFilledRole = null;
-}
-function closeModal() {
-  modalOverlay.classList.remove('open');
-  loginModal.classList.remove('open');
-  staffLoginForm.reset();
-  clearModalError();
-  lastAutoFilledRole = null;
-}
-function showModalError(msg) { modalError.textContent = msg; modalError.style.display = 'block'; }
-function clearModalError()   { modalError.textContent = ''; modalError.style.display = 'none'; }
-
-// Removed auto-select default password behavior
-
-// ── Restore session on page refresh ─────────────────────────
-const savedRole = sessionStorage.getItem('staffRole');
-if (savedRole === 'admin') activateAdminMode();
-
-// Staff login submit – simple credential check (no Firebase Auth needed)
-staffLoginForm.addEventListener('submit', (e) => {
-  e.preventDefault();
-  clearModalError();
-
-  const username = usernameInput.value.trim().toLowerCase().split('@')[0];
-  const password = passwordInput.value;
-
-  if (!username || !password) {
-    showModalError('Please enter both username and password.');
-    return;
-  }
-
-  modalSubmitBtn.disabled    = true;
-  modalSubmitBtn.textContent = 'Signing in…';
-
-  // Check credentials against STAFF_CREDENTIALS
-  const adminCreds  = STAFF_CREDENTIALS.admin;
-  const workerCreds = STAFF_CREDENTIALS.worker;
-
-  if (username === adminCreds.username && password === adminCreds.password) {
-    sessionStorage.setItem('staffRole', 'admin');
-    closeModal();
-    activateAdminMode();
-    showToast('👑 Admin mode activated!', 'success');
-  } else if (username === workerCreds.username && password === workerCreds.password) {
-    sessionStorage.setItem('staffRole', 'worker');
-    window.location.href = 'worker.html';
-  } else {
-    showModalError('Incorrect username or password. Please try again.');
-    modalSubmitBtn.disabled    = false;
-    modalSubmitBtn.textContent = 'Login to Dashboard';
-  }
+  stopOwnerProfileListener?.();
+  stopOwnerProfileListener = isAdminMode ? onSnapshot(doc(db, 'settings', 'branding'), snapshot => {
+    document.getElementById('owner-profile-preview').src = snapshot.data()?.ownerLogo || 'images/logo.jpg';
+  }, error => console.warn('Owner profile unavailable:', error.code)) : undefined;
+  if (productsCache.length) renderCatalog();
 });
-
-// Admin logout
-adminLogoutBtn.addEventListener('click', () => {
-  sessionStorage.removeItem('staffRole');
-  deactivateAdminMode();
-  showToast('Logged out.', 'success');
-});
-
-// ── Admin mode on/off ─────────────────────────────────────────
-function activateAdminMode() {
-  isAdminMode = true;
-  document.body.classList.add('admin-mode');
-  adminPanel.style.display    = 'block';
-  adminBadge.style.display    = 'inline-block';
-  if (adminDashLink)  adminDashLink.style.display  = 'inline-block';
-  adminLogoutBtn.style.display = 'inline-block';
-  if (staffLoginBtns) staffLoginBtns.style.display = 'none';
-}
-function deactivateAdminMode() {
-  isAdminMode = false;
-  document.body.classList.remove('admin-mode');
-  adminPanel.style.display     = 'none';
-  adminBadge.style.display     = 'none';
-  if (adminDashLink)  adminDashLink.style.display  = 'none';
-  adminLogoutBtn.style.display = 'none';
-  if (staffLoginBtns) staffLoginBtns.style.display  = 'flex';
-}
-
-// ══════════════════════════════════════════════════════
-// SECTION 2 – ADMIN: ADD PRODUCT
-// ══════════════════════════════════════════════════════
 
 // ── Image compression helper ──────────────────────────────────
 function compressImage(file, targetWidth, targetHeight, quality = 0.8) {
@@ -310,7 +174,7 @@ if (brandingCancelBtn)   brandingCancelBtn.addEventListener('click', closeBrandi
 
 if (brandingFinalizeBtn) {
   brandingFinalizeBtn.addEventListener('click', async () => {
-    if (!brandingFileToUpload) return;
+    if (!isAdminMode || !brandingFileToUpload) return;
     const w = parseInt(brandingWidth.value) || 250;
     const h = parseInt(brandingHeight.value) || 250;
 
@@ -338,6 +202,7 @@ if (brandingFinalizeBtn) {
 if (addProductForm) {
   addProductForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (!isAdminMode || apfSubmitBtn.disabled) return;
     apfError.style.display = 'none';
 
     const name     = document.getElementById('apf-name').value.trim();
@@ -378,23 +243,7 @@ if (addProductForm) {
         ...(imageUrl  && { imageUrl }),
       };
 
-      // Wrap in timeout race to prevent hanging indefinitely on flaky connections
-      let timeoutId;
-      const timeoutPromise = new Promise((_, reject) => {
-        timeoutId = setTimeout(() => reject(new Error('Firebase timeout')), 5000);
-      });
-      const docPromise = addDoc(collection(db, 'products'), data);
-      
-      try {
-        await Promise.race([docPromise, timeoutPromise]);
-        clearTimeout(timeoutId);
-      } catch (e) {
-        if (e.message === 'Firebase timeout') {
-           console.warn('Firebase write delayed due to network. Will sync in background.');
-        } else {
-           throw e;
-        }
-      }
+      await addDoc(collection(db, 'products'), data);
 
       showToast(`✅ "${name}" added to products!`, 'success');
       addProductForm.reset();
@@ -416,6 +265,7 @@ if (addProductForm) {
 
 // ── Delete product ────────────────────────────────────────────
 async function deleteProduct(productId, productName) {
+  if (!isAdminMode) return;
   const msg = `Delete "${productName}"? This cannot be undone.`;
   if (!confirm(msg)) return;
   try {
@@ -472,6 +322,7 @@ if (editImageInput) {
 if (editProductForm) {
   editProductForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (!isAdminMode || editConfirmBtn.disabled) return;
     if (editModalError) editModalError.style.display = 'none';
 
     const id = (editProdIdInput?.value || editProductForm.dataset.productId || '').trim();
@@ -592,165 +443,468 @@ if (editConfirmBtn && editProductForm) {
 // SECTION 3 – SHOP: Products & Cart
 // ══════════════════════════════════════════════════════
 
-// Cart sidebar open / close
-function openCart()  { cartSidebar.classList.add('open');  cartOverlay.classList.add('open'); }
-function closeCart() { cartSidebar.classList.remove('open'); cartOverlay.classList.remove('open'); }
+const searchInput = document.getElementById('product-search');
+const categoryList = document.getElementById('category-list');
+const catalogHeading = document.getElementById('catalog-title');
+const catalogStatus = document.getElementById('catalog-status');
+const catalogGroups = document.getElementById('catalog-groups');
+const headerCategories = document.getElementById('header-categories');
+const clearSearch = document.getElementById('clear-search');
+const priceSort = document.getElementById('price-sort');
+const availableOnly = document.getElementById('available-only');
+const mobileCartBar = document.getElementById('mobile-cart-bar');
+const detailDialog = document.getElementById('product-details');
+const detailContent = document.getElementById('detail-content');
+const menu = document.getElementById('store-menu');
+const money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
+let selectedCategory = '';
+let catalogLoaded = false;
+let cartTrigger = cartToggleBtn;
+
+const productCollections = [
+  { id: 'chicken', label: 'Fresh Chicken', heading: 'Fresh Chicken' },
+  { id: 'country', label: 'Country Chicken', heading: 'Country Chicken' },
+  { id: 'eggs', label: 'Eggs', heading: 'Farm Fresh Eggs' },
+  { id: 'pickles', label: 'Pickles', heading: 'Homemade Pickles' }
+];
+let visibleCategories = [];
+
+function categoryOf(product) {
+  return typeof product.category === 'string' && product.category.trim() ? product.category : 'regular';
+}
+
+function categoryLabel(category) {
+  return productCollections.find(collection => collection.id === category)?.label
+    ?? ({ best: 'Popular Products', offers: 'Offers', regular: 'Farm Shop', daily: 'Daily Specials' })[category]
+    ?? category.replace(/[-_]/g, ' ');
+}
+
+function productPrice(product) {
+  if (product.price === '' || product.price == null) return null;
+  const value = Number(product.price);
+  return Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+function hasOffer(product) {
+  const price = productPrice(product);
+  const original = Number(product.originalPrice);
+  return price !== null && Number.isFinite(original) && original > price;
+}
+
+function isAvailable(product) {
+  return productPrice(product) !== null && product.available !== false && product.inStock !== false
+    && (product.stock == null || !(Number(product.stock) <= 0));
+}
+
+function poultryCollection(product) {
+  const text = [product.name, categoryOf(product)].join(' ').replace(/[_-]/g, ' ');
+  if (/\bpickles?\b/i.test(text)) return 'pickles';
+  if (/\beggs?\b/i.test(text)) return 'eggs';
+  if (/\b(?:country|natu kodi|sonali|desi)\b/i.test(text)) return 'country';
+  if (/\b(?:chicken|keema|boneless|drumsticks?)\b/i.test(text)) return 'chicken';
+  return '';
+}
+
+function matchesCategory(product, category) {
+  if (category === 'best') return /^best(?: seller)?$/i.test(product.badge || '');
+  if (category === 'offers') return hasOffer(product);
+  return poultryCollection(product) === category || categoryOf(product) === category;
+}
+
+function hasStockInfo(product) {
+  return typeof product.available === 'boolean' || typeof product.inStock === 'boolean'
+    || (product.stock != null && Number.isFinite(Number(product.stock)));
+}
+
+function openCart(event) {
+  cartTrigger = event?.currentTarget || cartToggleBtn;
+  if (!cartSidebar.open) cartSidebar.showModal();
+}
+
+function closeCart() {
+  cartSidebar.close();
+}
+
 cartToggleBtn.addEventListener('click', openCart);
-cartCloseBtn .addEventListener('click', closeCart);
-cartOverlay  .addEventListener('click', () => {
-  if (!loginModal.classList.contains('open')) closeCart();
+for (const id of ['mobile-cart', 'view-cart', 'footer-cart']) {
+  document.getElementById(id).addEventListener('click', openCart);
+}
+cartCloseBtn.addEventListener('click', closeCart);
+document.getElementById('continue-shopping').addEventListener('click', closeCart);
+cartSidebar.addEventListener('close', () => {
+  if (!checkoutOpen) cartTrigger.focus();
+});
+cartSidebar.addEventListener('click', event => {
+  if (event.target === cartSidebar) {
+    const rect = cartSidebar.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right) closeCart();
+  }
 });
 
-// Load products
+const storeMenu = bootstrap.Offcanvas.getOrCreateInstance(menu);
+let menuTrigger;
+document.querySelectorAll('[data-more]').forEach(button => {
+  button.setAttribute('aria-controls', 'store-menu');
+  button.addEventListener('click', () => {
+    menuTrigger = button;
+    storeMenu.show(button);
+  });
+});
+menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => storeMenu.hide()));
+menu.addEventListener('hidden.bs.offcanvas', () => menuTrigger?.focus({ preventScroll: true }));
+document.getElementById('copyright-year').textContent = new Date().getFullYear();
+document.getElementById('store-search').addEventListener('submit', event => {
+  event.preventDefault();
+  document.getElementById('shop').scrollIntoView();
+});
+function updateSearch() {
+  clearSearch.hidden = !searchInput.value;
+  if (catalogLoaded) renderCatalog();
+}
+
+searchInput.addEventListener('input', updateSearch);
+clearSearch.addEventListener('click', () => {
+  searchInput.value = '';
+  searchInput.focus();
+  updateSearch();
+});
+priceSort.addEventListener('change', renderCatalog);
+availableOnly.addEventListener('change', renderCatalog);
+
+const mobileNavigation = document.querySelector('.mobile-nav');
+function updateMobileNav() {
+  const current = ['#shop', '#categories'].includes(location.hash) ? location.hash : '#home';
+  mobileNavigation.querySelectorAll('a').forEach(link => {
+    if (link.hash === current) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  });
+}
+window.addEventListener('hashchange', updateMobileNav);
+updateMobileNav();
+
+const storeHeader = document.querySelector('.store-header');
+const compactHeader = () => storeHeader.classList.toggle('is-compact', window.scrollY > 160);
+window.addEventListener('scroll', compactHeader, { passive: true });
+compactHeader();
+
 window.addEventListener('DOMContentLoaded', loadProducts);
 
 async function loadProducts() {
-  const loader = '<div class="loader"><span class="spinner"></span>Loading fresh products…</div>';
-  productContainer.innerHTML  = loader;
-  if (productContainer2) productContainer2.innerHTML = '<div class="loader"><span class="spinner"></span>Loading fresh products…</div>';
-
+  productContainer.setAttribute('aria-busy', 'true');
   try {
     const snap = await getDocs(collection(db, 'products'));
-
-    if (snap.empty) {
-      productContainer.innerHTML = '<p style="padding:20px;text-align:center;color:#666;">No products available at the moment.</p>';
-      if (productContainer2) productContainer2.innerHTML = '<p style="padding:20px;text-align:center;color:#666;">No daily specials available.</p>';
-      productsCache = [];
-    } else {
-      let regularProducts = [];
-      let dailyProducts = [];
-      snap.docs.forEach(d => {
-         const p = { id: d.id, ...d.data() };
-         if (p.category === 'daily') {
-           dailyProducts.push(p);
-         } else {
-           regularProducts.push(p);
-         }
-      });
-      
-      productsCache = regularProducts;
-      renderProducts(regularProducts, productContainer);
-      if (productContainer2) renderProducts(dailyProducts, productContainer2);
-    }
-  } catch (err) {
-    console.error('Error loading products:', err);
-    productContainer.innerHTML = '<p style="padding:20px;text-align:center;color:red;">Failed to load products.</p>';
-    if (productContainer2) productContainer2.innerHTML = '<p style="padding:20px;text-align:center;color:red;">Failed to load products.</p>';
-    productsCache = [];
+    catalogLoaded = true;
+    productsCache = snap.docs.map(doc => ({ ...doc.data(), id: doc.id }));
+    buildCategoryNavigation();
+    renderCatalog();
+  } catch (error) {
+    console.error('Error loading products:', error);
+    catalogLoaded = false;
+    catalogGroups.replaceChildren();
+    document.getElementById('catalog-tools').hidden = true;
+    catalogStatus.textContent = '';
+    productContainer.innerHTML = '<p class="catalog-empty" role="alert">Products are temporarily unavailable. <button class="farm-button secondary" type="button">Try again</button></p>';
+    productContainer.querySelector('button').addEventListener('click', loadProducts);
+  } finally {
+    productContainer.setAttribute('aria-busy', 'false');
   }
 }
 
-function renderProducts(products, container) {
-  container.innerHTML = '';
-  products.forEach(p => container.appendChild(buildCard(p)));
+function buildCategoryNavigation() {
+  const primary = productCollections.map(collection => collection.id);
+  const extra = [...new Set(productsCache.map(categoryOf))]
+    .filter(category => !['regular', 'daily', ...primary].includes(category)
+      && productsCache.some(product => categoryOf(product) === category && !poultryCollection(product)));
+  visibleCategories = [...primary, ...extra, 'best', 'offers']
+    .filter(category => productsCache.some(product => matchesCategory(product, category)));
+  if (!visibleCategories.includes(selectedCategory)) selectedCategory = '';
+  document.getElementById('categories').hidden = !productsCache.length;
+  document.getElementById('catalog-tools').hidden = !productsCache.length;
+  document.getElementById('availability-filter').hidden = !productsCache.some(hasStockInfo);
+  if (document.getElementById('availability-filter').hidden) availableOnly.checked = false;
+  categoryList.replaceChildren();
+  headerCategories.replaceChildren(headerCategories.querySelector('a[href="#home"]'));
+
+  for (const category of [...visibleCategories, '']) {
+    const label = category ? categoryLabel(category) : 'All Products';
+    const featured = category ? productsCache.find(product => matchesCategory(product, category)) : productsCache[0];
+    for (const target of [headerCategories, categoryList]) {
+      if (target === categoryList && (!featured || ['offers', 'best'].includes(category))) continue;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.category = category;
+      if (target === categoryList) {
+        button.className = 'category-tile';
+        const image = productImage(featured, 'category-photo');
+        image.alt = '';
+        button.append(image);
+      }
+      const text = document.createElement('span');
+      text.textContent = label;
+      button.append(text);
+      button.addEventListener('click', () => {
+        selectedCategory = category;
+        searchInput.value = '';
+        updateSearch();
+        if (location.hash !== '#shop') history.pushState(null, '', '#shop');
+        updateMobileNav();
+        document.getElementById('shop').scrollIntoView();
+      });
+      target.append(button);
+    }
+  }
+  const contact = document.createElement('a');
+  contact.href = '#contact';
+  contact.textContent = 'Contact';
+  headerCategories.append(contact);
+}
+
+function renderCatalog() {
+  const term = searchInput.value.trim().toLowerCase();
+  const sort = priceSort.value;
+  const items = productsCache.filter(product =>
+    (!selectedCategory || matchesCategory(product, selectedCategory))
+    && (!availableOnly.checked || isAvailable(product))
+    && [product.name, product.description, product.weight, categoryLabel(categoryOf(product))]
+      .some(value => String(value ?? '').toLowerCase().includes(term)));
+
+  if (sort) {
+    items.sort((left, right) => {
+      const first = productPrice(left);
+      const second = productPrice(right);
+      if (first === null) return second === null ? 0 : 1;
+      if (second === null) return -1;
+      return sort === 'asc' ? first - second : second - first;
+    });
+  }
+
+  for (const button of document.querySelectorAll('[data-category]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.category === selectedCategory));
+  }
+  catalogHeading.textContent = term ? 'Search Results'
+    : selectedCategory ? categoryLabel(selectedCategory) : 'All Products';
+  catalogStatus.textContent = `${items.length} ${items.length === 1 ? 'product' : 'products'}`;
+  catalogGroups.replaceChildren();
+  productContainer.replaceChildren();
+
+  if (!items.length) {
+    productContainer.innerHTML = '<p class="catalog-empty">No products match your selection. Try another search or adjust your filters.</p>';
+  } else if (selectedCategory || term || sort || availableOnly.checked) {
+    productContainer.append(...items.map(buildCard));
+  } else {
+    const groups = new Map();
+    for (const product of items) {
+      const label = matchesCategory(product, 'best') ? 'Popular Products'
+        : productCollections.find(collection => collection.id === poultryCollection(product))?.heading
+          ?? (categoryOf(product) === 'regular' ? 'Farm Shop' : categoryLabel(categoryOf(product)));
+      if (!groups.has(label)) groups.set(label, []);
+      groups.get(label).push(product);
+    }
+    if (groups.size === 1 && groups.has('Farm Shop')) {
+      productContainer.append(...items.map(buildCard));
+    } else {
+      const order = ['Popular Products', ...productCollections.map(collection => collection.heading)];
+      for (const label of new Set([...order, ...groups.keys()])) {
+        if (!groups.has(label)) continue;
+        const section = document.createElement('section');
+        section.className = 'catalog-group';
+        const heading = document.createElement('h3');
+        heading.textContent = label;
+        const grid = document.createElement('div');
+        grid.className = 'products-row';
+        grid.append(...groups.get(label).map(buildCard));
+        section.append(heading, grid);
+        catalogGroups.append(section);
+      }
+    }
+  }
+  syncQuantities();
+}
+
+function productImage(product, className) {
+  const image = document.createElement('img');
+  image.className = className;
+  image.src = getProductImage(product);
+  image.alt = product.name || 'Farm product';
+  image.loading = 'lazy';
+  image.decoding = 'async';
+  image.width = 800;
+  image.height = 600;
+  image.addEventListener('error', () => {
+    image.src = DEFAULT_IMG;
+    image.classList.add('image-fallback');
+  }, { once: true });
+  if (image.getAttribute('src') === DEFAULT_IMG) image.classList.add('image-fallback');
+  return image;
+}
+
+function pricing(product) {
+  const price = productPrice(product);
+  const original = Number(product.originalPrice);
+  const discount = hasOffer(product) ? Math.round((1 - price / original) * 100) : 0;
+  return `<div class="prod-pricing"><strong>${price === null ? 'Price unavailable' : money.format(price)}</strong>
+    ${hasOffer(product) ? `<s>${money.format(original)}</s>` : ''}
+    ${discount > 0 ? `<span class="offer-label">${discount}% off</span>` : ''}</div>`;
 }
 
 function buildCard(product) {
-  const img      = getProductImage(product);
-  const price    = Number(product.price || 0);
-  const original = product.originalPrice ? Number(product.originalPrice) : null;
-  const rawDiscount = original ? Math.round((1 - price / original) * 100) : null;
-  const discount = (rawDiscount && rawDiscount > 0) ? rawDiscount : null; // only show if positive
-  const metaParts = [product.weight, product.pieces, product.serves].filter(Boolean);
-  const badge     = product.badge || '';
-
-  const card = document.createElement('div');
+  const card = document.createElement('article');
   card.className = 'product-card';
-  card.id        = `prod-${product.id}`;
-
+  const name = escHtml(product.name || 'Farm product');
+  const meta = [product.weight, product.pieces, product.serves].filter(Boolean).map(escHtml).join(' · ');
   card.innerHTML = `
-    ${badge ? `<span class="badge-tag ${badge.toLowerCase()}">${escHtml(badge)}</span>` : ''}
-    <img class="prod-img" src="${img}" alt="${escHtml(product.name)}" loading="lazy">
-    <button class="add-btn"    id="add-${product.id}"    title="Add to cart">+</button>
-    <button class="edit-btn"   id="edit-${product.id}"   title="Edit product">✏️ Edit</button>
-    <button class="delete-btn" id="del-${product.id}"    title="Delete product">🗑 Delete</button>
+    <button class="product-photo" type="button" aria-label="View ${name}"></button>
     <div class="prod-info">
-      <p class="prod-name">${escHtml(product.name)}</p>
-      ${metaParts.length ? `<p class="prod-meta">${metaParts.map(m=>`<span>${escHtml(m)}</span>`).join('')}</p>` : ''}
-      <div class="prod-pricing">
-        <span class="price-current">₹${price}</span>
-        ${original ? `<span class="price-original">₹${original}</span>` : ''}
-        ${discount ? `<span class="discount">${discount}% off</span>` : ''}
-      </div>
-      <div class="delivery-tag"><span class="bolt">⚡</span> Delivery in 30 mins</div>
+      <button class="prod-name" type="button">${name}</button>
+      ${meta ? `<p class="prod-meta">${meta}</p>` : ''}
+      ${pricing(product)}
+      <p class="availability" data-available="${isAvailable(product)}">${isAvailable(product) ? 'Available to order' : productPrice(product) === null ? 'Price unavailable' : 'Sold out'}</p>
+      <div class="product-quantity"></div>
     </div>`;
-
-  card.querySelector('.add-btn').addEventListener('click', (e) => {
-    e.stopPropagation();
-    addToCart(product, img);
-  });
-
-  card.querySelector('.edit-btn').addEventListener('click', (e) => {
-    e.stopPropagation();
-    window.openEditModal(product, img);
-  });
-
-  card.querySelector('.delete-btn').addEventListener('click', (e) => {
-    e.stopPropagation();
-    deleteProduct(product.id, product.name);
-  });
-
+  card.querySelector('.product-photo').append(productImage(product, 'prod-img'));
+  card.querySelectorAll('.product-photo, .prod-name').forEach(button => button.addEventListener('click', () => openProduct(product)));
+  setupQuantity(card.querySelector('.product-quantity'), product);
+  if (isAdminMode) {
+    const actions = document.createElement('div');
+    actions.className = 'product-management';
+    actions.innerHTML = '<button type="button">Edit</button><button type="button">Delete</button>';
+    actions.children[0].addEventListener('click', () => window.openEditModal(product, product.imageUrl || product.image || getProductImage(product)));
+    actions.children[1].addEventListener('click', () => deleteProduct(product.id, product.name));
+    card.append(actions);
+  }
   return card;
 }
 
-// Cart actions
-function addToCart(product, img) {
-  cart.push({ productId: product.id, name: product.name, price: Number(product.price), img });
-  document.querySelectorAll(`#add-${product.id}`).forEach(btn => {
-    btn.textContent = '✓';
-    btn.classList.add('added');
-    setTimeout(() => { btn.textContent = '+'; btn.classList.remove('added'); }, 900);
+function openProduct(product) {
+  const name = escHtml(product.name || 'Farm product');
+  const description = escHtml(product.description || product.desc || '');
+  const meta = [product.weight, product.pieces, product.serves].filter(Boolean).map(escHtml).join(' · ');
+  detailContent.innerHTML = `<div class="detail-layout"><div class="detail-photo"></div><div class="detail-info">
+    <h2 id="detail-title">${name}</h2>
+    ${meta ? `<p>${meta}</p>` : ''}
+    ${description ? `<p>${description}</p>` : ''}
+    ${pricing(product)}
+    <p>${isAvailable(product) ? 'Available to order' : 'Unavailable'}</p>
+    <div class="product-quantity detail-action"></div></div></div>`;
+  detailContent.querySelector('.detail-photo').append(productImage(product, 'detail-image'));
+  setupQuantity(detailContent.querySelector('.product-quantity'), product);
+  const related = productsCache.filter(item => item.id !== product.id && categoryOf(item) === categoryOf(product)).slice(0, 3);
+  if (related.length) {
+    const list = document.createElement('section');
+    list.className = 'related-products';
+    list.innerHTML = '<h3>Related Products</h3><div></div>';
+    for (const item of related) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = item.name;
+      button.addEventListener('click', () => openProduct(item));
+      list.lastElementChild.append(button);
+    }
+    detailContent.append(list);
+  }
+  syncQuantities();
+  if (!detailDialog.open) detailDialog.showModal();
+  else detailDialog.scrollTop = 0;
+}
+
+function setupQuantity(container, product) {
+  container.dataset.productId = product.id;
+  container.innerHTML = `<button class="farm-button add-product" type="button" ${isAvailable(product) ? '' : 'disabled'}>Add to Cart</button>
+    <div class="quantity-stepper" hidden><button type="button" aria-label="Decrease quantity">−</button><output aria-label="Quantity"></output><button type="button" aria-label="Increase quantity">+</button></div>`;
+  container.querySelector('.add-product').addEventListener('click', () => addToCart(product));
+  const stepper = container.querySelector('.quantity-stepper');
+  stepper.firstElementChild.addEventListener('click', () => {
+    const index = cart.findLastIndex(item => item.productId === product.id);
+    if (index !== -1) removeFromCart(index);
   });
+  stepper.lastElementChild.addEventListener('click', () => addToCart(product));
+}
+
+function syncQuantities() {
+  const counts = new Map();
+  for (const item of cart) counts.set(item.productId, (counts.get(item.productId) || 0) + 1);
+  document.querySelectorAll('.product-quantity').forEach(control => {
+    const quantity = counts.get(control.dataset.productId) || 0;
+    const addButton = control.querySelector('.add-product');
+    const stepper = control.querySelector('.quantity-stepper');
+    const focused = control.contains(document.activeElement);
+    addButton.hidden = quantity > 0;
+    stepper.hidden = !quantity;
+    stepper.querySelector('output').textContent = quantity;
+    if (focused && document.activeElement.closest('[hidden]')) {
+      (quantity ? stepper.lastElementChild : addButton).focus();
+    }
+  });
+}
+
+function addToCart(product) {
+  if (!isAvailable(product)) return;
+  const quantity = cart.filter(item => item.productId === product.id).length;
+  const stock = Number(product.stock);
+  if (product.stock != null && Number.isFinite(stock) && quantity + 1 > stock) {
+    showToast('Available quantity already in your cart.', 'error');
+    return;
+  }
+  cart.push({ productId: product.id, name: product.name, price: productPrice(product), img: getProductImage(product) });
   updateCartBadge();
-  renderCartItems();
-  showToast(`"${product.name}" added!`, 'success');
+  renderCartItems(product.id);
 }
 
 function removeFromCart(index) {
-  cart.splice(index, 1);
+  const [item] = cart.splice(index, 1);
   updateCartBadge();
-  renderCartItems();
+  renderCartItems(item?.productId);
 }
 
 function updateCartBadge() {
+  const total = money.format(cart.reduce((sum, item) => sum + item.price, 0));
+  const count = `${cart.length} ${cart.length === 1 ? 'item' : 'items'}`;
   cartCountBadge.textContent = cart.length;
+  document.getElementById('header-cart-total').textContent = total;
+  document.getElementById('mobile-cart-summary').textContent = `${count} ? ${total}`;
+  cartToggleBtn.setAttribute('aria-label', `Open cart, ${count}, ${total}`);
+  mobileCartBar.hidden = !cart.length;
+  cartTotalEl.textContent = total;
+  document.getElementById('cart-final-total').textContent = total;
+  document.getElementById('mobile-count').textContent = cart.length || '';
+  syncQuantities();
 }
 
-function renderCartItems() {
-  cartItemsWrap.querySelectorAll('.cart-item').forEach(el => el.remove());
-
-  if (cart.length === 0) {
-    cartEmptyMsg.style.display = 'block';
-    cartTotalEl.textContent    = '₹0';
-    placeOrderBtn.disabled     = true;
-    return;
+function renderCartItems(focusProduct) {
+  const focusAction = cartItemsWrap.contains(document.activeElement) ? document.activeElement.dataset.action : '';
+  cartItemsWrap.querySelectorAll('.cart-item').forEach(element => element.remove());
+  cartEmptyMsg.hidden = cart.length > 0;
+  placeOrderBtn.disabled = !cart.length;
+  const groups = new Map();
+  for (const item of cart) {
+    const group = groups.get(item.productId) || { item, count: 0, total: 0 };
+    group.count++;
+    group.total += item.price;
+    groups.set(item.productId, group);
   }
-
-  cartEmptyMsg.style.display = 'none';
-  placeOrderBtn.disabled     = false;
-
-  const frag = document.createDocumentFragment();
-  cart.forEach((item, idx) => {
-    const el = document.createElement('div');
-    el.className = 'cart-item';
-    el.innerHTML = `
-      <img src="${item.img}" alt="${escHtml(item.name)}">
-      <div class="ci-info">
-        <p class="ci-name">${escHtml(item.name)}</p>
-        <p class="ci-price">₹${item.price.toFixed(2)}</p>
-      </div>
-      <button class="ci-remove" data-idx="${idx}" title="Remove">✕</button>`;
-    el.querySelector('.ci-remove').addEventListener('click', () => removeFromCart(idx));
-    frag.appendChild(el);
-  });
-  cartItemsWrap.appendChild(frag);
-
-  const total = cart.reduce((s, i) => s + i.price, 0);
-  cartTotalEl.textContent = `₹${total.toFixed(2)}`;
+  for (const { item, count, total } of groups.values()) {
+    const product = productsCache.find(product => product.id === item.productId);
+    const row = document.createElement('div');
+    row.className = 'cart-item';
+    row.innerHTML = `<div class="ci-info"><p class="ci-name">${escHtml(item.name)}</p><p class="ci-price">${money.format(total)}</p>
+      <div class="quantity-stepper"><button type="button" data-action="decrease" aria-label="Decrease quantity">−</button><output aria-label="Quantity">${count}</output><button type="button" data-action="increase" aria-label="Increase quantity">+</button></div></div>
+      <button class="ci-remove" data-action="remove" type="button" aria-label="Remove ${escHtml(item.name)}">×</button>`;
+    row.prepend(productImage({ name: item.name, imageUrl: item.img }, 'cart-thumbnail'));
+    row.querySelector('[data-action="increase"]').disabled = !product || !isAvailable(product);
+    row.querySelector('[data-action="increase"]').addEventListener('click', () => addToCart(product));
+    row.querySelector('[data-action="decrease"]').addEventListener('click', () => removeFromCart(cart.findLastIndex(entry => entry.productId === item.productId)));
+    row.querySelector('[data-action="remove"]').addEventListener('click', () => {
+      cart = cart.filter(entry => entry.productId !== item.productId);
+      updateCartBadge();
+      renderCartItems(item.productId);
+    });
+    cartItemsWrap.append(row);
+    if (focusAction && focusProduct === item.productId) row.querySelector(`[data-action="${focusAction}"]`).focus();
+  }
+  if (focusAction && !groups.has(focusProduct)) cartCloseBtn.focus();
 }
 
 // ── Order details modal refs ──────────────────────────────────
-const orderModalOverlay = document.getElementById('order-modal-overlay');
 const orderModal        = document.getElementById('order-modal');
 const orderModalClose   = document.getElementById('order-modal-close');
 const orderDetailsForm  = document.getElementById('order-details-form');
@@ -760,34 +914,52 @@ const custNameInput     = document.getElementById('cust-name');
 const custMobileInput   = document.getElementById('cust-mobile');
 const custAddressInput  = document.getElementById('cust-address');
 
-function openOrderModal() {
-  orderModalOverlay.classList.add('open');
-  orderModal.classList.add('open');
-  orderModalError.style.display = 'none';
-  custNameInput.focus();
-}
-function closeOrderModal() {
-  orderModalOverlay.classList.remove('open');
-  orderModal.classList.remove('open');
-  orderDetailsForm.reset();
-  orderModalError.style.display = 'none';
-  placeOrderBtn.disabled    = false;
-  placeOrderBtn.textContent = 'Place Order';
-  orderConfirmBtn.disabled    = false;
-  orderConfirmBtn.textContent = '🎉 Confirm Order';
-}
-orderModalClose.addEventListener('click', closeOrderModal);
-orderModalOverlay.addEventListener('click', closeOrderModal);
+const checkout = bootstrap.Modal.getOrCreateInstance(orderModal);
+let checkoutOpen = false;
+let submittingOrder = false;
+let orderPlaced = false;
+const confirmation = document.getElementById('order-confirmation');
 
-// Step 1: clicking Place Order opens the details modal
+function openOrderModal() {
+  const count = cart.length;
+  document.getElementById('checkout-summary').textContent = [`${count} ${count === 1 ? 'item' : 'items'}`, cartTotalEl.textContent, 'Payment at delivery'].join(' \u00b7 ');
+  orderModalError.style.display = 'none';
+  checkoutOpen = true;
+  closeCart();
+  checkout.show();
+}
+
+orderModal.addEventListener('shown.bs.modal', () => {
+  orderConfirmBtn.disabled = false;
+  custNameInput.focus();
+});
+orderModal.addEventListener('hide.bs.modal', event => {
+  if (submittingOrder && !orderPlaced) event.preventDefault();
+});
+orderModal.addEventListener('hidden.bs.modal', () => {
+  checkoutOpen = false;
+  orderConfirmBtn.disabled = true;
+  if (orderPlaced) {
+    orderPlaced = false;
+    confirmation.showModal();
+  } else if (cart.length) {
+    openCart({ currentTarget: cartTrigger });
+  } else {
+    cartTrigger.focus();
+  }
+});
+confirmation.addEventListener('close', () => {
+  (cartTrigger.offsetWidth ? cartTrigger : cartToggleBtn).focus();
+});
+
 placeOrderBtn.addEventListener('click', () => {
-  if (!cart.length) return;
-  openOrderModal();
+  if (cart.length) openOrderModal();
 });
 
 // Step 2: submitting the form places the actual order
 orderDetailsForm.addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (submittingOrder || !cart.length || orderConfirmBtn.disabled) return;
   orderModalError.style.display = 'none';
 
   const name    = custNameInput.value.trim();
@@ -797,22 +969,29 @@ orderDetailsForm.addEventListener('submit', async (e) => {
   if (!name || !mobile || !address) {
     orderModalError.textContent   = 'Please fill in all fields.';
     orderModalError.style.display = 'block';
+    [custNameInput, custMobileInput, custAddressInput].find(input => !input.value.trim())?.focus();
     return;
   }
   if (!/^\d{10}$/.test(mobile)) {
     orderModalError.textContent   = 'Enter a valid 10-digit mobile number.';
     orderModalError.style.display = 'block';
+    custMobileInput.focus();
     return;
   }
 
+  submittingOrder = true;
+  orderModalClose.disabled = true;
   orderConfirmBtn.disabled    = true;
   orderConfirmBtn.textContent = 'Placing Order…';
+  const pendingMessage = setTimeout(() => {
+    orderConfirmBtn.textContent = 'Waiting for connection…';
+  }, 5000);
 
   const total = cart.reduce((s, i) => s + i.price, 0);
   const items = cart.map(c => ({ productId: c.productId, name: c.name, price: c.price }));
 
   try {
-    const docPromise = addDoc(collection(db, 'orders'), {
+    const docRef = await addDoc(collection(db, 'orders'), {
       customer_name:    name,
       customer_mobile:  mobile,
       customer_address: address,
@@ -824,27 +1003,13 @@ orderDetailsForm.addEventListener('submit', async (e) => {
       timestamp:    serverTimestamp()
     });
 
-    // 3. Timeout Firebase write so it doesn't hang indefinitely 
-    let timeoutId;
-    const timeoutPromise = new Promise((_, reject) => {
-      timeoutId = setTimeout(() => reject(new Error('Firebase timeout')), 3500);
-    });
-    
     try {
-      const docRef = await Promise.race([docPromise, timeoutPromise]);
-      clearTimeout(timeoutId); // clear timeout to prevent unhandled rejection
       localStorage.setItem('lastOrderId', docRef.id);
       startLastOrderListener(docRef.id);
-    } catch(fbErr) {
-      if (fbErr.message === 'Firebase timeout') {
-        console.warn("Firebase sync delayed.", fbErr);
-      } else {
-        throw fbErr;
-      }
+    } catch (error) {
+      console.warn('Order tracking unavailable:', error);
     }
 
-    closeOrderModal();
-    
     // Play bell sound and synthesize voice
     try {
       const msg = new SpeechSynthesisUtterance("Your order is placed successfully!");
@@ -856,7 +1021,7 @@ orderDetailsForm.addEventListener('submit', async (e) => {
       console.warn('Audio blocked or not supported'); 
     }
 
-    showToast('🎉 Order placed! Redirecting to WhatsApp...', 'success');
+    showToast('Order placed successfully.', 'success');
     
     // Auto-open WhatsApp for the customer to notify the store
     const waText = `Hello RK FARMS! 🐔
@@ -877,21 +1042,20 @@ Please confirm my order.`;
     renderCartItems();
     closeCart();
     
-    // Redirect customer to native WhatsApp application with a slight delay
-    // to ensure Firebase has fully synced the document.
-    setTimeout(() => {
-      const newWin = window.open(waUrl, '_blank');
-      // If popup blocker blocked it, fallback to same tab redirect
-      if (!newWin || newWin.closed || typeof newWin.closed === 'undefined') {
-        window.location.assign(waUrl);
-      }
-    }, 800);
+    orderDetailsForm.reset();
+    confirmation.querySelector('a').href = waUrl;
+    orderPlaced = true;
+    checkout.hide();
   } catch (err) {
     console.error('Order error:', err);
     orderModalError.textContent   = 'Failed to place order. Please try again.';
     orderModalError.style.display = 'block';
-    orderConfirmBtn.disabled    = false;
-    orderConfirmBtn.textContent = '🎉 Confirm Order';
+  } finally {
+    clearTimeout(pendingMessage);
+    submittingOrder = false;
+    orderModalClose.disabled = false;
+    orderConfirmBtn.disabled = false;
+    orderConfirmBtn.textContent = 'Confirm Order';
   }
 });
 
@@ -1025,7 +1189,6 @@ startLastOrderListener();
   if (!orderId || skipped) return; // nothing pending or already skipped this tab
 
   try {
-    const { getDoc } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js");
     const snap = await getDoc(doc(db, 'orders', orderId));
     if (!snap.exists()) { localStorage.removeItem('lastOrderId'); return; }
     const data = snap.data();

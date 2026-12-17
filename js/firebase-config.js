@@ -1,7 +1,6 @@
+import { getAuth } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 // ============================================================
 // firebase-config.js  –  Central Firebase initialization
-// Firebase Auth removed – login uses simple hardcoded credentials
-// Firebase is used ONLY for Firestore (products, orders)
 // ============================================================
 
 import { initializeApp }
@@ -22,6 +21,7 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
+export const auth = getAuth(app);
 const analytics = getAnalytics(app);
 
 export const db = getFirestore(app);

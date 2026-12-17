@@ -3,46 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Farm2Buy - Fresh Farm Products Online</title>
+  <title>Admin Dashboard | Farm2Buy</title>
   <meta name="description" content="Admin Dashboard - Manage products and store settings">
   <meta property="og:title" content="RK FARMS - Admin Dashboard">
   <meta property="og:image" content="images/logo.jpg">
   <link rel="icon" type="image/jpeg" href="images/logo.jpg">
   <link rel="stylesheet" href="css/global.css">
   <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/premium.css">
 </head>
-<body>
+<body class="portal-dashboard">
 
-  <div class="container">
+  <main class="container portal-main" id="overview" hidden>
 
-    <!-- ── Header ────────────────────────────────────────── -->
-    <div class="dash-header">
-      <span class="brand" style="display:flex; align-items:center; gap: 16px;">
-        <img src="images/logo.jpg" alt="RK FARMS" style="height:80px;object-fit:contain;margin:-10px 0;">
-
-        <!-- Catchy Welcome Slogan -->
-        <div class="welcome-slogan">
-          <div class="slogan-title">
-            <span class="slogan-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-            </span>
-            <h2>Welcome to RK Farms</h2>
-          </div>
-          <p>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-            Your Trusted Source for Fresh &amp; Hygienic Chicken
-          </p>
-        </div>
-      </span>
-      <div class="user-info">
-        <img src="images/admin.png" alt="Admin" style="width:24px;height:24px;object-fit:cover;border-radius:4px;border:1px solid var(--border);">
-        <span id="user-email">Loading…</span>
-        <span class="role-tag"><span class="icon-md" style="font-size:14px;vertical-align:middle;">admin_panel_settings</span> Admin</span>
-        <a href="customer.html" class="btn-shop" style="padding:7px 14px;font-size:0.82rem;display:flex;align-items:center;gap:6px;text-decoration:none;border-radius:999px;"><span class="icon-md" style="font-size:17px;">shopping_bag</span>Back to Shop</a>
-        <button class="btn-logout" id="logout-btn" style="padding:7px 14px;font-size:0.82rem;display:flex;align-items:center;gap:6px;border-radius:999px;"><span class="icon-md" style="font-size:17px;">logout</span>Logout</button>
-      </div>
-    </div>
-
+    <header class="portal-sidebar">
+      <a class="store-brand" href="customer.html"><img src="images/logo.jpg" alt="RK Farms" width="48" height="48"><span>Farm2Buy<small>ADMIN PORTAL</small></span></a>
+      <nav aria-label="Admin navigation"><a href="#overview">Overview</a><a href="#orders">Orders</a><a href="#products">Products</a><a href="customer.html#admin-panel">Store Settings</a><a href="customer.html">Customer Store</a></nav>
+      <button class="btn-logout" id="logout-btn">Sign Out</button>
+    </header>
     <!-- ── Page title ────────────────────────────────────── -->
     <h1><span class="icon-md" style="font-size:2rem;color:#e94560;">admin_panel_settings</span> Admin Dashboard</h1>
     <p style="margin-bottom:28px;">Manage your product catalogue and monitor all incoming orders in real time.</p>
@@ -58,6 +36,14 @@
         <div class="stat-label"><span class="icon-md" style="font-size:16px;">receipt_long</span> Total Orders</div>
       </div>
       <div class="stat-card">
+        <div class="stat-value" id="open-order-count">—</div>
+        <div class="stat-label">Open Orders</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="completed-order-count">—</div>
+        <div class="stat-label">Delivered</div>
+      </div>
+      <div class="stat-card">
         <div class="stat-value" id="paid-count">—</div>
         <div class="stat-label"><span class="icon-md" style="font-size:16px;color:#4ade80;">payments</span> Paid</div>
       </div>
@@ -66,15 +52,16 @@
         <div class="stat-label"><span class="icon-md" style="font-size:16px;color:#f5a623;">pending</span> Pending Payment</div>
       </div>
       <div class="stat-card">
-        <div class="stat-value" id="revenue-count">₹0</div>
+        <div class="stat-value" id="revenue-count">—</div>
         <div class="stat-label"><span class="icon-md" style="font-size:16px;color:#10b981;">account_balance_wallet</span> Total Sales</div>
       </div>
     </div>
 
 
     <!-- ── Products catalogue ─────────────────────────────── -->
-    <div class="section-heading">
+    <div class="section-heading" id="products">
       <h2><span class="icon-md">inventory_2</span> Your Products</h2>
+      <a class="farm-button" href="customer.html#add-product-form">Add Product</a>
     </div>
     <div class="product-grid" id="admin-products-list">
       <div class="loader"><span class="spinner"></span>Loading…</div>
@@ -94,13 +81,18 @@
         <button id="delete-date-btn" class="btn-ghost" style="padding: 6px 10px; font-size: 0.85rem; color:#f87171; border-color:rgba(248,113,113,0.3);"><span class="icon-md" style="font-size: 16px; margin-right: 4px; vertical-align: middle;">delete_sweep</span>Clear Orders</button>
       </div>
     </div>
+    <div class="order-toolbar" id="orders">
+      <label>Search orders <input type="search" id="order-search" placeholder="Customer, phone or product"></label>
+      <label>Order status <select id="order-filter"><option value="">All statuses</option><option value="Pending">Pending</option><option value="Prepared">Delivered</option></select></label>
+    </div>
+    <p id="order-filter-message" role="status" hidden>No orders match your filters.</p>
     <div class="orders-list" id="live-orders-container">
       <div class="loader"><span class="spinner"></span>Connecting…</div>
     </div>
 
-  </div><!-- /container -->
+  </main>
 
-  <div id="toast"></div>
+  <div id="toast" role="status"></div>
 
   <!-- ── Edit Product Modal ──────────────────────────────── -->
   <div id="edit-product-modal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.7); backdrop-filter:blur(6px); align-items:center; justify-content:center;">

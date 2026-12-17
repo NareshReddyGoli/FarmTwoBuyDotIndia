@@ -1,86 +1,52 @@
-// ============================================================
-// index.js  –  Staff login by USERNAME + PASSWORD only
-//  • No email required anywhere
-//  • Username is converted to a hidden internal email:
-//    e.g.  "admin"  →  "admin@farm2buy.in"
-//  • Firestore users docs only need: username, role, name
-// ============================================================
+﻿import { auth } from './firebase-config.js';
+import { getStaffRole } from './staff-session.js';
+import { signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
 
-import { auth, db } from './firebase-config.js';
-import { signInWithEmailAndPassword, onAuthStateChanged, signOut }
-  from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import { doc, getDoc }
-  from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+const role = document.body.dataset.role;
+const form = document.getElementById('staff-login');
+const username = document.getElementById('username');
+const password = document.getElementById('password');
+const toggle = document.getElementById('show-password');
+const submit = document.getElementById('sign-in');
+const error = document.getElementById('login-error');
+const idleLabel = submit.textContent;
 
-// Internal domain — users never see this
-const INTERNAL_DOMAIN = '@farm2buy.in';
-
-// ── Auto-redirect already-logged-in staff ────────────────────
-onAuthStateChanged(auth, async (user) => {
-  if (user) {
-    await routeStaffByRole(user.uid);
-  }
+toggle.addEventListener('click', () => {
+  const visible = password.type === 'password';
+  password.type = visible ? 'text' : 'password';
+  toggle.textContent = visible ? 'Hide' : 'Show';
+  toggle.setAttribute('aria-pressed', String(visible));
 });
 
-// ── Main login function (called from index.html) ──────────────
-export async function loginUser(username, password) {
-  const internalEmail = username.trim().toLowerCase() + INTERNAL_DOMAIN;
-
-  try {
-    const credential = await signInWithEmailAndPassword(auth, internalEmail, password);
-    await routeStaffByRole(credential.user.uid);
-
-  } catch (error) {
-    console.error('Login error:', error.code);
-
-    if (error.code === 'auth/user-not-found' ||
-        error.code === 'auth/invalid-credential' ||
-        error.code === 'auth/invalid-email') {
-      showLoginError('Username not found. Please check and try again.');
-    } else if (error.code === 'auth/wrong-password') {
-      showLoginError('Incorrect password. Please try again.');
-    } else if (error.code === 'auth/too-many-requests') {
-      showLoginError('Too many failed attempts. Try again later.');
-    } else {
-      showLoginError('Login failed. Please check your credentials.');
-    }
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (submit.disabled) return;
+  const name = username.value.trim().toLowerCase().split('@')[0];
+  if (!name) {
+    error.textContent = 'Enter your staff username.';
+    error.hidden = false;
+    return;
   }
-}
-
-// ── Route staff to their dashboard ───────────────────────────
-async function routeStaffByRole(uid) {
+  submit.disabled = true;
+  submit.textContent = 'Signing in…';
+  error.hidden = true;
   try {
-    const userSnap = await getDoc(doc(db, 'users', uid));
-
-    if (!userSnap.exists()) {
-      await signOut(auth).catch(() => {});
-      showLoginError('Account not configured. Contact Admin.');
+    const { user } = await signInWithEmailAndPassword(auth, name + '@farm2buy.in', password.value);
+    if (await getStaffRole(user) !== role) {
+      error.textContent = 'This account does not have access to this portal.';
+      await signOut(auth);
+      error.hidden = false;
       return;
     }
-
-    const role = userSnap.data().role;
-
-    if (role === 'admin') {
-      window.location.href = 'admin.html';
-    } else if (role === 'worker') {
-      window.location.href = 'worker.html';
-    } else {
-      await signOut(auth).catch(() => {});
-      window.location.href = 'customer.html';
-    }
-  } catch (error) {
-    console.error('Role fetch error:', error);
-    showLoginError('Could not verify your role. Please try again.');
+    window.location.replace(role + '.html');
+  } catch (failure) {
+    if (auth.currentUser) await signOut(auth).catch(() => {});
+    error.textContent = failure.code === 'auth/too-many-requests'
+      ? 'Too many attempts. Please try again later.'
+      : 'Unable to sign in. Check your details and connection, then try again.';
+    error.hidden = false;
+  } finally {
+    submit.disabled = false;
+    submit.textContent = idleLabel;
   }
-}
-
-// ── Inline error display ──────────────────────────────────────
-function showLoginError(msg) {
-  const errEl = document.getElementById('login-error');
-  if (errEl) {
-    errEl.textContent    = msg;
-    errEl.style.display = 'block';
-  } else {
-    alert(msg);
-  }
-}
+});

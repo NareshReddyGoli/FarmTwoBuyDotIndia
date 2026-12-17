@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Worker Portal | Farm2Buy</title>
+  <link rel="icon" href="images/logo.jpg">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/premium.css">
+</head>
+<body class="portal-login worker-login" data-role="worker">
+  <main class="portal-shell">
+    <div class="portal-content">
+      <a class="store-brand" href="customer.html"><img src="images/logo.jpg" width="48" height="48" alt="RK Farms"><span>Farm2Buy<small>RK FARMS</small></span></a>
+      <div>
+        <h1>Worker Portal</h1>
+        <p>Sign in with your RK Farms staff account.</p>
+      </div>
+      <form id="staff-login">
+        <label for="username">Username</label>
+        <input id="username" autocomplete="username" autocapitalize="none" required>
+        <label for="password">Password</label>
+        <div class="password-control"><input id="password" type="password" autocomplete="current-password" required><button type="button" id="show-password" aria-pressed="false">Show</button></div>
+        <p id="login-error" role="alert" hidden></p>
+        <button class="farm-button" id="sign-in" type="submit">Sign In</button>
+      </form>
+      <a href="customer.html">← Return to Customer Store</a>
+    </div>
+    <div class="portal-image" aria-hidden="true"></div>
+  </main>
+  <script type="module" src="js/index.js"></script>
+</body>
+</html>
