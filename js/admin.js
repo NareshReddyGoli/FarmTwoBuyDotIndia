@@ -5,6 +5,9 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 import { requireStaff, logout } from './staff-session.js?v=4';
+import {
+  formatDisplayName, formatMeasurement, formatPrice, getProductImage, DEFAULT_PRODUCT_IMG
+} from './product-format.js?v=1';
 
 if (await requireStaff('admin')) initializeDashboard();
 
@@ -169,41 +172,38 @@ function initializeDashboard() {
     row.className = 'product-card';
     row.id        = `admin-product-${product.id}`;
 
-    const weightHtml = product.weight
-      ? `<p class="description" style="font-size:0.8rem;color:#94a3b8;margin-top:2px;">⚖️ ${escHtml(product.weight)}</p>`
+    const displayName = formatDisplayName(product.name);
+    const measuredWeight = formatMeasurement(product.weight);
+    const weightHtml = measuredWeight
+      ? `<p class="admin-prod-measure">Net weight: <strong>${escHtml(measuredWeight)}</strong></p>`
       : '';
-    const category = product.category === 'daily' ? 'Daily Specials' : product.category === 'regular' || !product.category ? 'Farm Shop' : product.category;
+    const category = product.category === 'daily' ? 'Daily Specials' : product.category === 'regular' || !product.category ? 'Farm Shop' : formatDisplayName(product.category);
     const categoryLabel = `<span class="admin-category">${escHtml(category)}</span>`;
+    const descText = String(product.description ?? '').trim();
+    const descHtml = descText ? `<p class="description">${escHtml(descText)}</p>` : '';
 
-    const productImage = product.imageUrl || product.image || '';
-    const imageHtml = productImage
-      ? `<img src="${escHtml(productImage)}" alt="${escHtml(product.name)}" style="width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--border,rgba(255,255,255,0.1));flex-shrink:0;">`
-      : '';
+    const productImage = getProductImage(product);
+    const priceNum = Number(product.price);
+    const priceText = Number.isFinite(priceNum) ? formatPrice(priceNum) : '—';
 
     row.innerHTML = `
-      <div class="flex-between" style="align-items:flex-start;gap:12px;">
-        ${imageHtml}
-        <div style="flex:1">
-          <div style="display:flex;align-items:center;margin-bottom:4px;">
-            ${categoryLabel}
-            <h3 style="margin:0;">${escHtml(product.name)}</h3>
-          </div>
-          <p class="description">${escHtml(product.description || '—')}</p>
-          ${weightHtml}
+      <div class="admin-prod-top">
+        <img class="admin-prod-thumb" src="${escHtml(productImage)}" alt="${escHtml(displayName)}" width="60" height="60" onerror="this.src='${DEFAULT_PRODUCT_IMG}'">
+        <div class="admin-prod-head">
+          ${categoryLabel}
+          <h3 title="${escHtml(displayName)}">${escHtml(displayName)}</h3>
         </div>
-        <p class="price" style="white-space:nowrap;">₹${Number(product.price).toFixed(2)}</p>
+        <p class="price">${escHtml(priceText)}</p>
       </div>
-      <div style="display:flex;gap:8px;margin-top:10px;">
-        <button class="btn-ghost edit-btn" data-id="${product.id}" style="flex:1;color:#38bdf8;border-color:rgba(56,189,248,0.3);">
-          Edit Product
-        </button>
-        <button class="btn-ghost delete-btn" data-id="${product.id}" style="flex:1;color:var(--accent);border-color:rgba(233,69,96,.3);">
-          Delete Product
-        </button>
+      ${descHtml}
+      ${weightHtml}
+      <div class="admin-prod-actions">
+        <button class="btn-ghost edit-btn" data-id="${product.id}">Edit Product</button>
+        <button class="btn-ghost delete-btn" data-id="${product.id}">Delete Product</button>
       </div>`;
 
     row.querySelector('.edit-btn').addEventListener('click', () => openEditModal(product));
-    row.querySelector('.delete-btn').addEventListener('click', () => deleteProduct(product.id, product.name));
+    row.querySelector('.delete-btn').addEventListener('click', () => deleteProduct(product.id, displayName));
     return row;
   }
 

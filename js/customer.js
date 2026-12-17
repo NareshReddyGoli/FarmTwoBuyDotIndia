@@ -4,60 +4,9 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 import { getStaffRole } from './staff-session.js?v=4';
-
-// ── Image map ─────────────────────────────────────────────────
-const PRODUCT_PHOTOS = new Map([
-  ['chicken curry cut', 'curry-cut'],
-  ['original chicken curry cut', 'curry-cut'],
-  ['natu kodi eggs', 'country-eggs'],
-  ['farm fresh classic eggs', 'country-eggs'],
-  ['sonali natu kodi chicken', 'sonali-chicken'],
-  ['chicken pickle', 'chicken-pickle'],
-  ['premium chicken breast', 'chicken-breast'],
-  ['chicken breast', 'chicken-breast'],
-  ['chicken breast boneless', 'chicken-breast'],
-  ['chicken keema mince', 'chicken-keema'],
-  ['chicken keema', 'chicken-keema']
-]);
-
-const LEGACY_PHOTOS = new Map([
-  ['images/chicken_curry.png', 'curry-cut'],
-  ['images/chicken_breast.png', 'chicken-breast'],
-  ['images/eggs.png', 'country-eggs'],
-  ['images/keema.png', 'chicken-keema']
-]);
-
-const DEFAULT_IMG = 'images/logo.jpg';
-
-function isValidRemoteOrRelativeUrl(url) {
-  if (typeof url !== 'string') return false;
-  const trimmed = url.trim();
-  if (!trimmed) return false;
-  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\b/i.test(trimmed)) return false;
-  return true;
-}
-
-function matchProductPhotoKey(name) {
-  const exact = PRODUCT_PHOTOS.get(name);
-  if (exact) return exact;
-  if (/\bpickle\b/i.test(name)) return 'chicken-pickle';
-  if (/\begg\b/i.test(name)) return 'country-eggs';
-  if (/\b(sonali|natu kodi|country|desi)\b/i.test(name)) return 'sonali-chicken';
-  if (/\b(keema|mince)\b/i.test(name)) return 'chicken-keema';
-  if (/\b(breast|boneless)\b/i.test(name)) return 'chicken-breast';
-  if (/\b(curry|chicken)\b/i.test(name)) return 'curry-cut';
-  return '';
-}
-
-function getProductImage(product) {
-  const name = String(product.name ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-  const source = product.imageUrl || product.image;
-  const localPhoto = matchProductPhotoKey(name) || LEGACY_PHOTOS.get(source);
-  if (isValidRemoteOrRelativeUrl(source) && !LEGACY_PHOTOS.has(source) && !source.endsWith('logo.jpg')) {
-    return source;
-  }
-  return localPhoto ? `images/${localPhoto}.webp` : DEFAULT_IMG;
-}
+import {
+  formatDisplayName, formatMeasurement, formatPrice, getProductImage, DEFAULT_PRODUCT_IMG as DEFAULT_IMG
+} from './product-format.js?v=1';
 
 let cart          = [];
 let productsCache = [];
@@ -480,16 +429,9 @@ const mobileCartBar = document.getElementById('mobile-cart-bar');
 const detailDialog = document.getElementById('product-details');
 const detailContent = document.getElementById('detail-content');
 const menu = document.getElementById('store-menu');
-const moneyWhole = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
-const moneyDecimal = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 let selectedCategory = '';
 let catalogLoaded = false;
 let cartTrigger = cartToggleBtn;
-
-function formatPrice(value) {
-  if (!Number.isFinite(value)) return 'Price unavailable';
-  return Number.isInteger(value) ? moneyWhole.format(value) : moneyDecimal.format(value);
-}
 
 const productCollections = [
   { id: 'chicken', label: 'Fresh Chicken' },
@@ -515,23 +457,9 @@ function cardCategoryLabel(product) {
   return categoryLabel(categoryOf(product));
 }
 
-function formatDisplayName(rawName) {
-  const cleaned = String(rawName || 'Farm product').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
-  return cleaned
-    .split(' ')
-    .map(word => {
-      if (/^\(.*\)$/.test(word)) {
-        const inner = word.slice(1, -1);
-        return `(${inner.charAt(0).toUpperCase()}${inner.slice(1).toLowerCase()})`;
-      }
-      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
-    })
-    .join(' ');
-}
-
 function formatProductMeta(product) {
   const parts = [];
-  const weight = String(product.weight ?? '').trim();
+  const weight = formatMeasurement(product.weight);
   if (weight) parts.push(weight);
 
   const pieces = String(product.pieces ?? '').trim();
