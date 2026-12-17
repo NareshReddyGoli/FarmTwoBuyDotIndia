@@ -1,5 +1,5 @@
-﻿import { auth } from './firebase-config.js';
-import { getStaffRole } from './staff-session.js';
+﻿import { auth } from './firebase-config.js?v=3';
+import { getStaffRole } from './staff-session.js?v=3';
 import { signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
 
 const role = document.body.dataset.role;

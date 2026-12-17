@@ -1,10 +1,10 @@
-import { db } from './firebase-config.js';
+import { db } from './firebase-config.js?v=3';
 import {
   collection, addDoc, getDocs, deleteDoc, doc,
   onSnapshot, updateDoc, serverTimestamp, query
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-import { requireStaff, logout } from './staff-session.js';
+import { requireStaff, logout } from './staff-session.js?v=3';
 
 if (await requireStaff('admin')) initializeDashboard();
 

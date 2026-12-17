@@ -1,10 +1,10 @@
-import { auth, db } from './firebase-config.js';
+import { auth, db } from './firebase-config.js?v=3';
 import {
   collection, getDocs, getDoc, addDoc, deleteDoc, serverTimestamp, doc, updateDoc, setDoc, onSnapshot, arrayUnion
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
-import { getStaffRole } from './staff-session.js';
+import { getStaffRole } from './staff-session.js?v=3';
 
 // ── Image map ─────────────────────────────────────────────────
 const PRODUCT_PHOTOS = new Map([
