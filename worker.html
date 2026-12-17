@@ -8,9 +8,13 @@
   <meta property="og:title" content="RK FARMS - Worker Portal">
   <meta property="og:image" content="images/logo.jpg">
   <link rel="icon" type="image/jpeg" href="images/logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/global.css">
   <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="css/premium.css">
+  <link rel="stylesheet" href="css/portal-premium.css?v=1">
 </head>
 <body class="portal-dashboard">
 
@@ -18,34 +22,44 @@
 
     <header class="portal-sidebar">
       <a class="store-brand" href="customer.html"><img src="images/logo.jpg" alt="RK Farms" width="48" height="48"><span>Farm2Buy<small>WORKER PORTAL</small></span></a>
-      <nav aria-label="Worker navigation"><a href="#overview">Overview</a><a href="#orders">Orders</a><a href="customer.html">Customer Store</a></nav>
+      <nav aria-label="Worker navigation">
+        <a href="#overview">Overview</a>
+        <a href="#orders">Live Orders</a>
+        <a href="customer.html">Customer Store</a>
+      </nav>
       <button class="btn-logout" id="logout-btn">Sign Out</button>
     </header>
+
     <!-- ── Page title ────────────────────────────────────── -->
-    <h1><span class="icon-md" style="font-size:2rem;color:#e94560;">construction</span> Worker Station</h1>
-    <p style="margin-bottom:28px;">Orders appear here in real time as customers check out.</p>
+    <div class="portal-page-header">
+      <div>
+        <p class="portal-page-eyebrow">RK Farms Fulfillment</p>
+        <h1><span class="icon-md">construction</span> Worker Station</h1>
+        <p class="portal-subtitle">Orders appear here in real time as customers check out.</p>
+      </div>
+    </div>
 
     <!-- ── Stats row ─────────────────────────────────────── -->
     <div class="stats-row">
       <div class="stat-card">
         <div class="stat-value" id="total-count">—</div>
-        <div class="stat-label"><span class="icon-md" style="font-size:16px;">receipt_long</span> Total Orders</div>
+        <div class="stat-label"><span class="icon-md">receipt_long</span> Total Orders</div>
       </div>
       <div class="stat-card">
         <div class="stat-value" id="open-order-count">—</div>
-        <div class="stat-label">Open Orders</div>
+        <div class="stat-label"><span class="icon-md">pending_actions</span> Open Orders</div>
       </div>
       <div class="stat-card">
         <div class="stat-value" id="completed-order-count">—</div>
-        <div class="stat-label">Delivered</div>
+        <div class="stat-label"><span class="icon-md">task_alt</span> Delivered</div>
       </div>
       <div class="stat-card">
         <div class="stat-value" id="paid-count">—</div>
-        <div class="stat-label"><span class="icon-md" style="font-size:16px;color:#4ade80;">payments</span> Paid</div>
+        <div class="stat-label"><span class="icon-md">payments</span> Paid</div>
       </div>
       <div class="stat-card">
         <div class="stat-value" id="pending-count">—</div>
-        <div class="stat-label"><span class="icon-md" style="font-size:16px;color:#f5a623;">pending</span> Awaiting Payment</div>
+        <div class="stat-label"><span class="icon-md">schedule</span> Awaiting Payment</div>
       </div>
     </div>
 
@@ -65,63 +79,121 @@
 
   </main>
 
-  <footer style="
-    display:flex;flex-direction:column;align-items:center;gap:20px;
-    padding:30px 20px;background:var(--bg,#fff);border-top:1px solid var(--border,#F2E0CF);
-    margin-top:40px;text-align:center;color:var(--text,#111827);
-  ">
-    <div style="font-size:1.1rem;font-weight:800;color:var(--accent,#E94560);">
-      Copyright &copy; 2026
-    </div>
-    
-    <div style="background:var(--card,#FFF3E8);border:1px solid var(--border,#F2E0CF);border-radius:14px;padding:20px;max-width:800px;width:100%;">
-      <div style="font-size:1.1rem;font-weight:800;color:var(--blue,#0369a1);margin-bottom:12px;">
-        Founders Name: Pallapolu Ravi Kumar Reddy
+  <!-- ══ PROFESSIONAL MATTE DARK FOOTER ══ -->
+  <footer class="portal-footer">
+    <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <!-- Bootstrap Icons v1.13.1. License in css/bootstrap.LICENSE.txt. -->
+      <symbol id="portal-code-slash" viewBox="0 0 16 16">
+        <path d="M10.478 1.647a.5.5 0 1 0-.956-.294l-4 13a.5.5 0 0 0 .956.294zM4.854 4.146a.5.5 0 0 1 0 .708L1.707 8l3.147 3.146a.5.5 0 0 1-.708.708l-3.5-3.5a.5.5 0 0 1 0-.708l3.5-3.5a.5.5 0 0 1 .708 0m6.292 0a.5.5 0 0 0 0 .708L14.293 8l-3.147 3.146a.5.5 0 0 0 .708.708l3.5-3.5a.5.5 0 0 0 0-.708l-3.5-3.5a.5.5 0 0 0-.708 0"/>
+      </symbol>
+      <symbol id="portal-github" viewBox="0 0 16 16">
+        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/>
+      </symbol>
+      <symbol id="portal-instagram" viewBox="0 0 16 16">
+        <path d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.9 3.9 0 0 0-1.417.923A3.9 3.9 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.555 0 5.827 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.445.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.827 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.9 3.9 0 0 0 1.416-.923c.445-.445.718-.891.923-1.417.197-.509.332-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.175-1.433-.372-1.941a3.9 3.9 0 0 0-.923-1.417A3.9 3.9 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 7.998 0zm-.717 1.442h.718c2.136 0 2.389.007 3.232.046.78.035 1.204.166 1.486.275.373.145.64.319.92.599s.453.546.598.92c.11.281.24.705.275 1.485.039.843.047 1.096.047 3.231s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.5 2.5 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.5 2.5 0 0 1-.92-.598 2.5 2.5 0 0 1-.6-.92c-.109-.281-.24-.705-.275-1.485-.038-.843-.046-1.096-.046-3.233s.008-2.388.046-3.231c.036-.78.166-1.204.276-1.486.145-.373.319-.64.599-.92s.546-.453.92-.598c.282-.11.705-.24 1.485-.276.738-.034 1.024-.044 2.515-.045zm4.988 1.328a.96.96 0 1 0 0 1.92.96.96 0 0 0 0-1.92m-4.27 1.122a4.109 4.109 0 1 0 0 8.217 4.109 4.109 0 0 0 0-8.217m0 1.441a2.667 2.667 0 1 1 0 5.334 2.667 2.667 0 0 1 0-5.334"/>
+      </symbol>
+      <symbol id="portal-telephone" viewBox="0 0 16 16">
+        <path d="M3.654 1.328a.678.678 0 0 0-1.015-.063L1.605 2.3c-.483.484-.661 1.169-.45 1.77a17.6 17.6 0 0 0 4.168 6.608 17.6 17.6 0 0 0 6.608 4.168c.601.211 1.286.033 1.77-.45l1.034-1.034a.678.678 0 0 0-.063-1.015l-2.307-1.794a.68.68 0 0 0-.58-.122l-2.19.547a1.75 1.75 0 0 1-1.657-.459L5.482 8.062a1.75 1.75 0 0 1-.46-1.657l.548-2.19a.68.68 0 0 0-.122-.58zM1.884.511a1.745 1.745 0 0 1 2.612.163L6.29 2.98c.329.423.445.974.315 1.494l-.547 2.19a.68.68 0 0 0 .178.643l2.457 2.457a.68.68 0 0 0 .644.178l2.189-.547a1.75 1.75 0 0 1 1.494.315l2.306 1.794c.829.645.905 1.87.163 2.611l-1.034 1.034c-.74.74-1.846 1.065-2.877.702a18.6 18.6 0 0 1-7.01-4.42 18.6 18.6 0 0 1-4.42-7.009c-.362-1.03-.037-2.137.703-2.877z"/>
+      </symbol>
+      <symbol id="portal-geo-alt" viewBox="0 0 16 16">
+        <path d="M12.166 8.94c-.524 1.062-1.234 2.12-1.96 3.07A32 32 0 0 1 8 14.58a32 32 0 0 1-2.206-2.57c-.726-.95-1.436-2.008-1.96-3.07C3.304 7.867 3 6.862 3 6a5 5 0 0 1 10 0c0 .862-.305 1.867-.834 2.94M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10"/>
+        <path d="M8 8a2 2 0 1 1 0-4 2 2 0 0 1 0 4m0 1a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/>
+      </symbol>
+      <symbol id="portal-envelope" viewBox="0 0 16 16">
+        <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z"/>
+      </symbol>
+      <symbol id="portal-grid" viewBox="0 0 16 16">
+        <path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5zM2.5 2a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5zm6.5.5A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5zM1 10.5A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5zm6.5.5A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5z"/>
+      </symbol>
+      <symbol id="portal-bag" viewBox="0 0 16 16">
+        <path d="M8 1a2.5 2.5 0 0 1 2.5 2.5V4h-5v-.5A2.5 2.5 0 0 1 8 1m3.5 3v-.5a3.5 3.5 0 1 0-7 0V4H1v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4zM2 5h12v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/>
+      </symbol>
+    </svg>
+
+    <div class="footer-container">
+      <div class="footer-grid">
+        <section class="footer-col">
+          <a href="customer.html" class="footer-logo-badge">
+            <img src="images/logo.jpg" width="44" height="44" alt="Farm2Buy - RK Farms logo" loading="lazy">
+          </a>
+          <h2 class="footer-brand-title">RK Farms</h2>
+          <p class="footer-muted-copy">Fresh From Farm to Your Home.</p>
+          <p class="footer-detail footer-origin"><svg class="footer-icon" aria-hidden="true"><use href="#portal-geo-alt"></use></svg><span>Ongole, Andhra Pradesh.</span></p>
+        </section>
+
+        <section class="footer-col">
+          <h2 class="footer-brand-title">Farm2Buy</h2>
+          <p class="footer-muted-copy">Fresh. Reliable. Delicious.</p>
+          <p class="footer-founder">Founder &middot; <strong>Pallapolu Ravi Kumar Reddy</strong></p>
+          <address class="footer-address-list">
+            <a class="footer-detail" href="https://www.google.com/maps/search/?api=1&amp;query=Shop+No.+1%2C+Kotha+Market%2C+Janu%E2%80%99s+Sneha+Fresh+Chicken%2C+near+New+Ongole+Bus+Stand%2C+Ongole%2C+Prakasam+district%2C+AP+523001" target="_blank" rel="noopener">
+              <svg class="footer-icon" aria-hidden="true"><use href="#portal-geo-alt"></use></svg>
+              <span><strong>Janu's Sneha Fresh Chicken</strong><span>Shop No. 1, Kotha Market, near New Ongole Bus Stand, Ongole, AP &ndash; 523001.</span></span>
+            </a>
+            <a class="footer-detail" href="https://www.google.com/maps/search/?api=1&amp;query=R.K.+Reddy+Sneha+Fresh+Chicken%2C+near+Sky+Dhaba%2C+beside+the+new+flyover%2C+Koppolu+Road%2C+Dreams+Nagar%2C+Ongole%2C+AP" target="_blank" rel="noopener">
+              <svg class="footer-icon" aria-hidden="true"><use href="#portal-geo-alt"></use></svg>
+              <span><strong>R.K. Reddy Sneha Fresh Chicken</strong><span>Near Sky Dhaba, beside New Flyover, Koppolu Road, Dreams Nagar, Ongole, AP.</span></span>
+            </a>
+          </address>
+        </section>
+
+        <nav class="footer-col" aria-label="Worker navigation">
+          <h2 class="footer-heading">Workspace</h2>
+          <ul class="footer-links">
+            <li><a href="#overview"><svg class="footer-icon" aria-hidden="true"><use href="#portal-grid"></use></svg><span>Overview</span></a></li>
+            <li><a href="#orders"><svg class="footer-icon" aria-hidden="true"><use href="#portal-grid"></use></svg><span>Live Orders</span></a></li>
+            <li><a href="customer.html"><svg class="footer-icon" aria-hidden="true"><use href="#portal-bag"></use></svg><span>Customer Store</span></a></li>
+          </ul>
+        </nav>
+
+        <section class="footer-col">
+          <h2 class="footer-heading">Support</h2>
+          <address class="footer-address-list">
+            <a class="footer-detail" href="tel:9290053193"><svg class="footer-icon" aria-hidden="true"><use href="#portal-telephone"></use></svg><span>9290053193</span></a>
+            <a class="footer-detail" href="tel:9059913613"><svg class="footer-icon" aria-hidden="true"><use href="#portal-telephone"></use></svg><span>9059913613</span></a>
+            <a class="footer-detail" href="mailto:pallapoluravikumar3@gmail.com"><svg class="footer-icon" aria-hidden="true"><use href="#portal-envelope"></use></svg><span>pallapoluravikumar3@gmail.com</span></a>
+          </address>
+        </section>
       </div>
-      <div style="font-size:0.95rem;color:var(--muted,#6b7280);display:flex;flex-direction:column;gap:8px;text-align:left;">
-        <p style="margin:0;"><strong>Address 1:</strong> shop No 1: kotha market Janu's Sneha fresh chicken,near new Ongole bus stand,Ongole,Prakasam dt,AP-523001</p>
-        <p style="margin:0;"><strong>Address 2:</strong> R.K.Reddy Sneha fresh chicken,near sky dhaba,beside new flyover,Koppolu road,dreams nagar,Ongole,rakasam dt,AP Ongole</p>
-        <p style="margin:0;display:flex;align-items:center;gap:6px;"><svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg> <strong>Phone:</strong> <a href="tel:9290053193" style="color:var(--accent);text-decoration:none;">9290053193</a>, <a href="tel:9059913613" style="color:var(--accent);text-decoration:none;">9059913613</a></p>
-        <p style="margin:0;display:flex;align-items:center;gap:6px;"><svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg> <strong>Email:</strong> <a href="mailto:pallapoluravikumar3@gmail.com" style="color:var(--blue);text-decoration:none;">pallapoluravikumar3@gmail.com</a></p>
+
+      <div class="footer-bottom">
+        <p class="footer-copyright">&copy; <span id="portal-copyright-year">2026</span> Farm2Buy. All rights reserved.</p>
+        <div class="footer-bottom-links">
+          <a href="customer.html">Storefront</a>
+          <span aria-hidden="true">&middot;</span>
+          <a href="#orders">Live Orders</a>
+        </div>
+        <button class="footer-developer-button" type="button" id="open-developer-modal">
+          <svg class="footer-icon" aria-hidden="true"><use href="#portal-code-slash"></use></svg>
+          <span>Developer</span>
+        </button>
       </div>
-    </div>
-
-    <div style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:24px;margin-top:10px;">
-       <div style="display:flex;align-items:center;gap:10px;">
-          <img src="images/developer.png" alt="Developer" style="width:40px;height:40px;object-fit:contain;">
-          <div style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;">
-             <span style="font-size:0.75rem;color:var(--muted,#6b7280);font-weight:700;text-transform:uppercase;display:flex;align-items:center;gap:4px;"><svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg> Developer Name</span>
-             <span style="font-size:0.95rem;font-weight:800;color:var(--text,#111827);">Poojan sri</span>
-          </div>
-       </div>
-
-       <div style="display:none;width:1px;height:35px;background:var(--border,#F2E0CF);@media(min-width:600px){display:block;}"></div>
-
-       <div style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;">
-          <span style="font-size:0.75rem;color:var(--muted,#6b7280);font-weight:700;text-transform:uppercase;display:flex;align-items:center;gap:4px;"><svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg> GitHub</span>
-          <div style="font-size:0.95rem;font-weight:800;">
-             <a href="https://github.com/parapoojansri-hue" style="color:var(--blue,#0369a1);text-decoration:none;" target="_blank">parapoojansri-hue</a>
-          </div>
-       </div>
-
-       <div style="display:none;width:1px;height:35px;background:var(--border,#F2E0CF);@media(min-width:600px){display:block;}"></div>
-
-       <div style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;">
-          <span style="font-size:0.75rem;color:var(--muted,#6b7280);font-weight:700;text-transform:uppercase;display:flex;align-items:center;gap:4px;"><svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg> Contact</span>
-          <div style="font-size:0.95rem;font-weight:800;">
-             <a href="tel:8309529483" style="color:var(--accent);text-decoration:none;">8309529483</a>
-          </div>
-       </div>
-
-       <div style="display:none;width:1px;height:35px;background:var(--border,#F2E0CF);@media(min-width:600px){display:block;}"></div>
-
-       <div style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;">
-          <span style="font-size:0.75rem;color:var(--muted,#6b7280);font-weight:700;text-transform:uppercase;display:flex;align-items:center;gap:4px;"><svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg> Instagram</span>
-          <a href="https://instagram.com/_poojan.chowdhary_" style="font-size:0.95rem;font-weight:800;color:#E1306C;text-decoration:none;" target="_blank">_poojan.chowdhary_</a>
-       </div>
     </div>
   </footer>
 
+  <dialog class="developer-dialog" id="developer-modal" aria-labelledby="developer-modal-title">
+    <button class="developer-close" type="button" id="close-developer-modal" aria-label="Close developer information">&times;</button>
+    <div class="developer-signature">
+      <span class="developer-mark"><svg class="footer-icon" aria-hidden="true"><use href="#portal-code-slash"></use></svg></span>
+      <div>
+        <p class="developer-label">Designed &amp; Developed by</p>
+        <h2 class="developer-name" id="developer-modal-title">Poojan Sri</h2>
+      </div>
+    </div>
+    <ul class="developer-links">
+      <li><a class="developer-link" href="https://github.com/parapoojansri-hue" target="_blank" rel="noopener"><svg class="footer-icon" aria-hidden="true"><use href="#portal-github"></use></svg><span>GitHub</span></a></li>
+      <li><a class="developer-link" href="https://instagram.com/_poojan.chowdhary_" target="_blank" rel="noopener"><svg class="footer-icon" aria-hidden="true"><use href="#portal-instagram"></use></svg><span>Instagram</span></a></li>
+      <li><a class="developer-link" href="tel:8309529483"><svg class="footer-icon" aria-hidden="true"><use href="#portal-telephone"></use></svg><span>8309529483</span></a></li>
+    </ul>
+  </dialog>
+
+  <script>
+    document.getElementById('portal-copyright-year').textContent = new Date().getFullYear();
+    const devDialog = document.getElementById('developer-modal');
+    document.getElementById('open-developer-modal')?.addEventListener('click', () => devDialog?.showModal());
+    document.getElementById('close-developer-modal')?.addEventListener('click', () => devDialog?.close());
+    devDialog?.addEventListener('click', (e) => { if (e.target === devDialog) devDialog.close(); });
+  </script>
   <script type="module" src="js/worker.js?v=4"></script>
 </body>
 </html>
