@@ -1,4 +1,3 @@
-import { getAuth } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 // ============================================================
 // firebase-config.js  –  Central Firebase initialization
 // ============================================================
@@ -7,7 +6,7 @@ import { initializeApp }
   from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getFirestore }
   from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-import { getAnalytics } 
+import { getAnalytics }
   from "https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics.js";
 
 const firebaseConfig = {
@@ -21,7 +20,6 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
 const analytics = getAnalytics(app);
 
 export const db = getFirestore(app);

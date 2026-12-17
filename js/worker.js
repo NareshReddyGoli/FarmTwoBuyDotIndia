@@ -1,9 +1,9 @@
-import { db } from './firebase-config.js?v=3';
+import { db } from './firebase-config.js?v=4';
 import {
   collection, onSnapshot, doc, updateDoc, query
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-import { requireStaff, logout } from './staff-session.js?v=3';
+import { requireStaff, logout } from './staff-session.js?v=4';
 
 if (await requireStaff('worker')) initializeDashboard();
 

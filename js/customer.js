@@ -1,10 +1,9 @@
-import { auth, db } from './firebase-config.js?v=3';
+import { db } from './firebase-config.js?v=4';
 import {
   collection, getDocs, getDoc, addDoc, deleteDoc, serverTimestamp, doc, updateDoc, setDoc, onSnapshot, arrayUnion
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
-import { getStaffRole } from './staff-session.js?v=3';
+import { getStaffRole } from './staff-session.js?v=4';
 
 // ── Image map ─────────────────────────────────────────────────
 const PRODUCT_PHOTOS = new Map([
@@ -81,9 +80,8 @@ const apfSubmitBtn = document.getElementById('apf-submit-btn');
 const apfError = document.getElementById('apf-error');
 
 let stopOwnerProfileListener;
-onAuthStateChanged(auth, async user => {
-  const role = await getStaffRole(user).catch(() => null);
-  if (auth.currentUser !== user) return;
+async function initStaffState() {
+  const role = await getStaffRole().catch(() => null);
   isAdminMode = role === 'admin';
   adminPanel.style.display = isAdminMode ? 'block' : 'none';
   document.body.classList.toggle('admin-mode', isAdminMode);
@@ -95,7 +93,8 @@ onAuthStateChanged(auth, async user => {
     document.getElementById('owner-profile-preview').src = snapshot.data()?.ownerLogo || 'images/logo.jpg';
   }, error => console.warn('Owner profile unavailable:', error.code)) : undefined;
   if (productsCache.length) renderCatalog();
-});
+}
+initStaffState();
 
 // ── Image compression helper ──────────────────────────────────
 function compressImage(file, targetWidth, targetHeight, quality = 0.8) {

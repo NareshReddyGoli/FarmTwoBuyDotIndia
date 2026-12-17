@@ -1,30 +1,33 @@
-﻿import { auth, db } from './firebase-config.js?v=3';
-import { onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
-import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+﻿const STAFF_STORAGE_KEY = 'staffRole';
 
-export async function getStaffRole(user) {
-  if (!user) return null;
-  const profile = await getDoc(doc(db, 'users', user.uid));
-  return profile.data()?.role ?? null;
+const STAFF_CREDENTIALS = {
+  admin:  { username: 'poojan', password: 'poojan830' },
+  worker: { username: 'worker', password: 'worker321' },
+};
+
+export function verifyStaffCredentials(role, rawUsername, password) {
+  const account = STAFF_CREDENTIALS[role];
+  if (!account) return false;
+  const normalized = String(rawUsername ?? '').trim().toLowerCase().split('@')[0];
+  if (normalized === account.username && password === account.password) {
+    sessionStorage.setItem(STAFF_STORAGE_KEY, role);
+    return true;
+  }
+  return false;
+}
+
+export async function getStaffRole() {
+  const role = sessionStorage.getItem(STAFF_STORAGE_KEY);
+  return role === 'admin' || role === 'worker' ? role : null;
 }
 
 export async function requireStaff(role) {
-  const user = await new Promise((resolve, reject) => {
-    const unsubscribe = onAuthStateChanged(auth, current => {
-      unsubscribe();
-      resolve(current);
-    }, reject);
-  });
-  if (await getStaffRole(user).catch(() => null) === role) return true;
+  if (await getStaffRole() === role) return true;
   window.location.replace(role + '-login.html');
   return false;
 }
 
 export async function logout() {
-  try {
-    await signOut(auth);
-    window.location.replace('customer.html');
-  } catch {
-    window.alert('Sign out failed. Please try again.');
-  }
+  sessionStorage.removeItem(STAFF_STORAGE_KEY);
+  window.location.replace('customer.html');
 }
