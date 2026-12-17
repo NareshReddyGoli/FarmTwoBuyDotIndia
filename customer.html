@@ -9,35 +9,87 @@
   <meta property="og:title" content="Farm2Buy - Fresh Farm Products Online">
   <meta property="og:image" content="images/logo.jpg">
   <link rel="icon" type="image/jpeg" href="images/logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/bootstrap.min.css">
   <link rel="stylesheet" href="css/global.css">
   <link rel="stylesheet" href="css/customer-page.css">
   <link rel="stylesheet" href="css/premium.css">
-  <link rel="stylesheet" href="css/storefront.css">
+  <link rel="stylesheet" href="css/storefront.css?v=2">
 </head>
 
 <body class="storefront" id="home">
 
   <a class="skip-link" href="#shop">Skip to products</a>
-  <div class="announcement"><div class="content-width announcement-inner"><span><svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 4-4 8-8 11-4-3-8-7-8-11a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg> Fresh chicken and poultry in Ongole</span><a href="#contact"><svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2C10 20.9 3.1 14 2.1 4.2A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.6 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6.1 6.1l1.3-1.2a2 2 0 0 1 2.1-.5l2.8.6a2 2 0 0 1 1.7 2Z"/></svg> Customer Support</a></div></div>
+
   <header class="store-header">
-    <div class="navbar store-header-inner container">
-      <a href="#home" class="store-brand"><img src="images/logo.jpg" width="56" height="56" alt="RK Farm"><span>Farm2Buy<small>RK Farms &middot; Ongole</small></span></a>
-      <form class="store-search" id="store-search" role="search">
-        <svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-5-5"/></svg><input type="search" id="product-search" class="form-control" aria-label="Search products" placeholder="Search chicken, eggs and more">
-        <button class="clear-search" id="clear-search" type="button" aria-label="Clear search" hidden><svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></svg></button>
-      </form>
-      <a class="header-support" href="#contact" aria-label="Customer support"><svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2C10 20.9 3.1 14 2.1 4.2A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.6 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6.1 6.1l1.3-1.2a2 2 0 0 1 2.1-.5l2.8.6a2 2 0 0 1 1.7 2Z"/></svg></a>
-      <button class="header-cart" id="cart-toggle-btn" aria-label="Open cart, empty"><svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 7h12l2 13H4L6 7Z M9 9V6a3 3 0 0 1 6 0v3"/></svg> <span class="cart-count" id="cart-count-badge">0</span><strong id="header-cart-total">&#8377;0.00</strong></button>
-      <details class="header-staff-access">
-        <summary>Staff Access</summary>
-        <div><a href="worker-login.html">Worker Login</a><a href="admin-login.html">Admin Login</a></div>
-      </details>
-      <button class="mobile-menu" type="button" data-more aria-label="Open menu"><svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <div class="store-header-inner">
+      <div class="header-left">
+        <button class="mobile-menu d-lg-none" type="button" data-more aria-label="Open menu">
+          <svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <a href="#home" class="store-brand">
+          <img src="images/logo.jpg" width="46" height="46" alt="Farm2Buy - RK Farms logo">
+          <span class="brand-text">
+            <span class="brand-name">Farm2Buy</span>
+            <small class="brand-sub">RK Farms &middot; Ongole</small>
+          </span>
+        </a>
+      </div>
+
+      <nav class="header-nav d-none d-lg-flex" id="header-categories" aria-label="Primary navigation">
+        <a href="#home">Home</a>
+        <a href="#shop">Shop</a>
+        <a href="#categories">Categories</a>
+        <a href="#locations">Locations</a>
+        <a href="#contact">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <form class="store-search d-none d-lg-flex" id="store-search" role="search">
+          <svg class="shop-icon search-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-5-5"/></svg>
+          <input type="search" id="product-search" class="form-control" aria-label="Search products" placeholder="Search chicken, eggs...">
+          <button class="clear-search" id="clear-search" type="button" aria-label="Clear search" hidden>
+            <svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></svg>
+          </button>
+        </form>
+
+        <button class="header-icon-btn d-lg-none" id="mobile-search-toggle" type="button" aria-expanded="false" aria-controls="mobile-search-bar" aria-label="Search products">
+          <svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-5-5"/></svg>
+        </button>
+
+        <details class="header-staff-access d-none d-lg-block">
+          <summary aria-label="Staff and account access">
+            <svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+            <span class="d-none d-xl-inline">Account</span>
+          </summary>
+          <div class="staff-dropdown">
+            <a href="worker-login.html">Worker Login</a>
+            <a href="admin-login.html">Admin Login</a>
+          </div>
+        </details>
+
+        <button class="header-cart" id="cart-toggle-btn" type="button" aria-label="Open cart, empty">
+          <svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 7h12l1.5 13h-15L6 7Z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/></svg>
+          <span class="cart-count" id="cart-count-badge">0</span>
+          <strong class="d-none d-lg-inline" id="header-cart-total">&#8377;0</strong>
+        </button>
+      </div>
     </div>
-    <nav class="header-categories content-width" id="header-categories" aria-label="Shop categories"><a href="#home">Home</a><a href="#shop">Shop</a><a href="#contact">Contact</a></nav>
+
+    <div class="mobile-search-drawer d-lg-none" id="mobile-search-bar" hidden>
+      <form class="store-search mobile-search-form" id="mobile-store-search" role="search">
+        <svg class="shop-icon search-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-5-5"/></svg>
+        <input type="search" id="mobile-product-search" class="form-control" aria-label="Search products" placeholder="Search chicken, eggs, pickles...">
+        <button class="clear-search" id="mobile-clear-search" type="button" aria-label="Clear search" hidden>
+          <svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></svg>
+        </button>
+      </form>
+    </div>
   </header>
-  <main class="container storefront-main">
+
+  <main class="storefront-main">
     <!-- ══ ADMIN PANEL (hidden by default, shown after admin login) ══ -->
     <div id="admin-panel" style="display:none;">
       <div class="admin-panel-header" style="display:flex; justify-content:space-between; align-items:center;">
@@ -46,38 +98,37 @@
           <p>Manage your product catalogue and site branding from here.</p>
         </div>
         <a href="admin.html" class="place-order-btn"
-          style="text-decoration:none; display:flex; align-items:center; gap:8px; padding:10px 20px; font-size:0.9rem; background:#1c1c1c;">
-          <img src="images/dashboard.png" style="width:18px;height:18px;filter:invert(1);">
+          style="text-decoration:none; display:flex; align-items:center; gap:8px; padding:10px 20px; font-size:0.9rem; background:#1c1c1c; width:auto;">
+          <img src="images/dashboard.png" alt="" style="width:18px;height:18px;filter:invert(1);">
           Go to Orders Dashboard
         </a>
       </div>
 
-
       <!-- Add Product Form -->
       <form id="add-product-form" class="add-product-card">
-        <h3>➕ Add New Product</h3>
+        <h3>Add New Product</h3>
         <div class="apf-row">
           <div class="apf-field">
             <label for="apf-name">Product Name *</label>
             <input type="text" id="apf-name" placeholder="e.g. Chicken Breast Boneless" required>
           </div>
           <div class="apf-field">
-            <label for="apf-price">Price (₹) *</label>
+            <label for="apf-price">Price (&#8377;) *</label>
             <input type="number" id="apf-price" placeholder="e.g. 299" min="0" step="0.01" required>
           </div>
         </div>
         <div class="apf-row">
           <div class="apf-field">
-            <label for="apf-original">Original price (₹)</label>
+            <label for="apf-original">Original price (&#8377;)</label>
             <input type="number" id="apf-original" placeholder="For discount display" min="0" step="0.01">
           </div>
           <div class="apf-field">
             <label for="apf-badge">Badge</label>
             <select id="apf-badge">
               <option value="">None</option>
-              <option value="New">🔴 New</option>
-              <option value="Best">🟢 Best Seller</option>
-              <option value="Cold">🔵 Cold Standard</option>
+              <option value="New">New</option>
+              <option value="Best">Best Seller</option>
+              <option value="Cold">Cold Standard</option>
             </select>
           </div>
         </div>
@@ -105,7 +156,7 @@
         <div class="apf-field" style="margin-top:12px;">
           <label for="apf-image">Product Image (optional)</label>
           <label for="apf-image" class="apf-image-label" id="apf-image-label">
-            📷 Click to upload image from device
+            Click to upload image from device
           </label>
           <input type="file" id="apf-image" accept="image/*" style="display:none;">
           <img id="apf-image-preview" src="" alt="Preview"
@@ -114,6 +165,7 @@
         <div id="apf-error" style="display:none;"></div>
         <button type="submit" class="apf-submit" id="apf-submit-btn">Add Product</button>
       </form>
+
       <div class="add-product-card">
         <h3>Owner profile image</h3>
         <img id="owner-profile-preview" src="images/logo.jpg" width="64" height="64" alt="Current owner profile image">
@@ -122,103 +174,199 @@
       </div>
     </div>
 
+    <!-- ══ HERO SECTION ══ -->
     <section class="farm-hero" aria-labelledby="hero-title">
-      <div class="row g-0 align-items-stretch">
-        <div class="hero-copy col-lg-6">
-          <span class="hero-label"><svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 4-4 8-8 11-4-3-8-7-8-11a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg> RK FARMS &middot; ONGOLE</span>
-          <h1 id="hero-title"><span>Fresh from the Farm.</span><em>Delivered to Your Door.</em></h1>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <span class="hero-label">
+            <svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 4-4 8-8 11-4-3-8-7-8-11a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            RK Farms &middot; Ongole
+          </span>
+          <h1 id="hero-title">Fresh from the Farm. <em>Delivered to Your Door.</em></h1>
           <p>Discover fresh chicken, country eggs and authentic farm products from RK Farms.</p>
-          <div class="hero-actions"><a class="farm-button" href="#shop">Shop Now <svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a class="farm-button secondary" href="#categories">Explore Products</a></div>
+          <div class="hero-actions">
+            <a class="farm-button hero-cta-primary" href="#shop">
+              Shop Now
+              <svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            </a>
+            <a class="farm-button hero-cta-secondary" href="#categories">Explore Categories</a>
+          </div>
         </div>
-        <picture class="hero-media col-lg-6">
-          <img class="hero-photo" src="images/farm-hero.webp" srcset="images/farm-hero-small.webp 640w, images/farm-hero.webp 1280w" sizes="(min-width: 992px) 50vw, 100vw" width="1280" height="854" alt="Raw chicken breast, drumsticks and curry cuts with rosemary and garlic on a dark wooden board" fetchpriority="high">
+        <picture class="hero-media">
+          <img class="hero-photo" src="images/farm-hero.webp" srcset="images/farm-hero-small.webp 640w, images/farm-hero.webp 1280w" sizes="(min-width: 992px) 50vw, 100vw" width="1280" height="854" alt="Fresh chicken breast, drumsticks and curry cuts with rosemary and garlic on a wooden board" fetchpriority="high">
         </picture>
       </div>
     </section>
-    <section class="category-section" id="categories" aria-labelledby="category-title" hidden>
-      <h2 id="category-title">Shop by Category</h2>
-      <div class="category-list" id="category-list"></div>
-    </section>
-    <section class="catalog-section" id="shop" aria-labelledby="catalog-title">
-      <div class="catalog-heading"><div><h2 id="catalog-title">Shop Products</h2><small id="catalog-status" role="status"></small></div>
-        <div class="catalog-tools" id="catalog-tools" hidden>
-          <label id="availability-filter" hidden><input type="checkbox" class="form-check-input" id="available-only"> In stock only</label>
-          <label for="price-sort">Sort by</label>
-          <select class="form-select" id="price-sort"><option value="">Featured</option><option value="asc">Price: low to high</option><option value="desc">Price: high to low</option></select>
+
+    <!-- ══ UNIFIED SHOP SECTION ══ -->
+    <section class="shop-section" id="shop" aria-labelledby="catalog-title">
+      <div class="shop-container">
+        <div class="section-heading">
+          <p class="section-eyebrow">THE FARM COLLECTION</p>
+          <h2 id="catalog-title">Fresh From Our Farm</h2>
+          <p class="section-subtitle">Explore our selection of fresh poultry products and traditional favourites.</p>
+        </div>
+
+        <div class="category-filters" id="categories" role="group" aria-label="Filter products by category">
+          <!-- Category filter chips rendered here -->
+        </div>
+
+        <div class="product-toolbar" id="catalog-tools" hidden>
+          <p class="toolbar-count" id="catalog-status" role="status"></p>
+          <div class="toolbar-controls">
+            <label class="availability-toggle" id="availability-filter" hidden>
+              <input type="checkbox" class="form-check-input" id="available-only">
+              <span>In stock only</span>
+            </label>
+            <div class="sort-control">
+              <label for="price-sort">Sort by</label>
+              <select class="form-select" id="price-sort">
+                <option value="">Featured</option>
+                <option value="asc">Price: Low to High</option>
+                <option value="desc">Price: High to Low</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="products-grid" id="productsGrid" aria-busy="true">
+          <div class="product-skeleton"></div>
+          <div class="product-skeleton"></div>
+          <div class="product-skeleton"></div>
+          <div class="product-skeleton"></div>
         </div>
       </div>
-      <div class="products-row" id="product-container" aria-busy="true">
-        <div class="product-skeleton"></div><div class="product-skeleton"></div><div class="product-skeleton"></div><div class="product-skeleton"></div>
-      </div>
-      <div id="catalog-groups"></div>
     </section>
-    <section class="about-store" id="about" aria-labelledby="about-title">
-      <h2 id="about-title">Your Local Poultry Shop</h2>
-      <div class="trust-links">
-        <a href="#locations"><svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 4-4 8-8 11-4-3-8-7-8-11a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span><strong>Two stores in Ongole</strong><small>Find your nearest shop</small></span></a>
-        <a href="#shop"><svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 7h12l2 13H4L6 7Z M9 9V6a3 3 0 0 1 6 0v3"/></svg><span><strong>Order online</strong><small>Pay at delivery</small></span></a>
-        <a href="#contact"><svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2C10 20.9 3.1 14 2.1 4.2A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.6 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6.1 6.1l1.3-1.2a2 2 0 0 1 2.1-.5l2.8.6a2 2 0 0 1 1.7 2Z"/></svg><span><strong>Talk to RK Farms</strong><small>Contact and support</small></span></a>
+
+    <!-- ══ LOCAL POULTRY SHOP SERVICE SECTION ══ -->
+    <section class="local-shop-section" id="about" aria-labelledby="about-title">
+      <div class="local-shop-header">
+        <p class="local-shop-eyebrow">RK Farms Promise</p>
+        <h2 id="about-title">Your Local Poultry Shop</h2>
+      </div>
+      <div class="service-cards-grid">
+        <a class="service-card" href="#locations">
+          <span class="service-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9v1a3 3 0 0 0 6 0V9m0 1a3 3 0 0 0 6 0V9m0 1a3 3 0 0 0 6 0V9"/><path d="M5 13v7h14v-7"/><path d="M9 20v-5h6v5"/></svg>
+          </span>
+          <span class="service-body">
+            <strong>Visit Our Stores</strong>
+            <small>Two stores in Ongole &middot; Find your nearest shop</small>
+          </span>
+          <span class="service-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+          </span>
+        </a>
+
+        <a class="service-card" href="#shop">
+          <span class="service-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M3 6h11v11H3z"/><path d="M14 9h4l3 3v5h-7V9z"/><circle cx="7.5" cy="18.5" r="2"/><circle cx="17.5" cy="18.5" r="2"/></svg>
+          </span>
+          <span class="service-body">
+            <strong>Order Online</strong>
+            <small>Browse fresh cuts &middot; Payment at delivery</small>
+          </span>
+          <span class="service-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+          </span>
+        </a>
+
+        <a class="service-card" href="#contact">
+          <span class="service-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2"/><path d="M4 13a2 2 0 0 0 2 2h1v-4H6a2 2 0 0 0-2 2Z"/><path d="M20 13a2 2 0 0 1-2 2h-1v-4h1a2 2 0 0 1 2 2Z"/><path d="M18 15v2a3 3 0 0 1-3 3h-3"/></svg>
+          </span>
+          <span class="service-body">
+            <strong>Customer Support</strong>
+            <small>Talk to RK Farms &middot; Phone, email &amp; WhatsApp</small>
+          </span>
+          <span class="service-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+          </span>
+        </a>
       </div>
     </section>
   </main>
 
+  <!-- ══ PRODUCT DETAILS DIALOG ══ -->
   <dialog id="product-details" class="farm-dialog" aria-labelledby="detail-title">
-    <form method="dialog"><button class="dialog-close" aria-label="Close product details"><span class="icon-md" aria-hidden="true">close</span></button></form>
+    <form method="dialog">
+      <button class="dialog-close" aria-label="Close product details">
+        <svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></svg>
+      </button>
+    </form>
     <div id="detail-content"></div>
   </dialog>
-  <aside id="store-menu" class="offcanvas offcanvas-end store-menu" tabindex="-1" aria-labelledby="menu-title">
-    <div class="offcanvas-header"><h2 id="menu-title">Explore Farm2Buy</h2><button class="btn-close" type="button" data-bs-dismiss="offcanvas" aria-label="Close menu"></button></div>
+
+  <!-- ══ MOBILE NAVIGATION DRAWER ══ -->
+  <aside id="store-menu" class="offcanvas offcanvas-start store-menu" tabindex="-1" aria-labelledby="menu-title">
+    <div class="offcanvas-header">
+      <div class="drawer-brand">
+        <img src="images/logo.jpg" width="36" height="36" alt="">
+        <h2 id="menu-title">Farm2Buy</h2>
+      </div>
+      <button class="btn-close" type="button" data-bs-dismiss="offcanvas" aria-label="Close menu"></button>
+    </div>
     <nav class="offcanvas-body" aria-label="Store menu">
-      <a href="#home">Home</a><a href="#shop">Shop Products</a><a href="#categories">Shop by Category</a>
-      <a href="#locations">Store Locations</a><a href="#contact">Contact and Support</a>
-      <a href="worker-login.html">Worker Login</a><a href="admin-login.html">Admin Login</a>
+      <a href="#home">Home</a>
+      <a href="#shop">Shop Products</a>
+      <a href="#categories">Shop by Category</a>
+      <a href="#locations">Store Locations</a>
+      <a href="#contact">Contact and Support</a>
+      <div class="drawer-divider"></div>
+      <a href="worker-login.html">Worker Login</a>
+      <a href="admin-login.html">Admin Login</a>
     </nav>
   </aside>
+
+  <!-- ══ MOBILE FLOATING CART BAR ══ -->
   <div class="mobile-cart-bar" id="mobile-cart-bar" hidden>
-    <button type="button" id="view-cart"><svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 7h12l2 13H4L6 7Z M9 9V6a3 3 0 0 1 6 0v3"/></svg> <span id="mobile-cart-summary"></span><strong>View Cart <svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></strong></button>
+    <button type="button" id="view-cart">
+      <svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 7h12l1.5 13h-15L6 7Z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/></svg>
+      <span id="mobile-cart-summary"></span>
+      <strong>View Cart <svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></strong>
+    </button>
   </div>
-  <nav class="mobile-nav" aria-label="Shopping navigation">
-    <a href="#home" aria-current="location"><svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3Z M9 20v-6h6v6"/></svg>Home</a>
-    <a href="#shop"><svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 7h12l2 13H4L6 7Z M9 9V6a3 3 0 0 1 6 0v3"/></svg>Shop</a>
-    <a href="#categories"><svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Categories</a>
-    <button type="button" id="mobile-cart"><svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 7h12l2 13H4L6 7Z M9 9V6a3 3 0 0 1 6 0v3"/></svg>Cart <span id="mobile-count"></span></button>
-    <button type="button" data-more><svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>More</button>
-  </nav>
+
+  <!-- ══ CART SIDEBAR ══ -->
   <dialog class="cart-sidebar" id="cart-sidebar" aria-label="Your cart">
     <div class="cart-header">
-      <h3 style="display:flex;align-items:center;gap:8px;"><img src="images/cart.png" alt=""
-          style="width:24px;height:24px;object-fit:contain;"> Your Cart</h3>
-      <button class="cart-close" id="cart-close-btn" aria-label="Close cart">✕</button>
+      <h3>
+        <svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 7h12l1.5 13h-15L6 7Z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/></svg>
+        Your Cart
+      </h3>
+      <button class="cart-close" id="cart-close-btn" aria-label="Close cart">
+        <svg class="shop-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></svg>
+      </button>
     </div>
     <div class="cart-items-wrap" id="cart-items-wrap">
       <div class="cart-empty-msg" id="cart-empty-msg">
-        <span class="icon"><img src="images/cart.png" alt=""
-            style="width:50px;height:50px;object-fit:contain;opacity:0.7;"></span>
+        <span class="icon"><img src="images/cart.png" alt="" style="width:48px;height:48px;object-fit:contain;opacity:0.75;"></span>
         Your cart is empty.<br>Add products to get started!
       </div>
     </div>
     <div class="cart-footer">
       <div class="cart-total-row">
         <span class="label">Subtotal</span>
-        <span class="amount" id="cart-total">₹0</span>
+        <span class="amount" id="cart-total">&#8377;0</span>
       </div>
-      <div class="cart-total-row cart-final"><strong>Total</strong><strong id="cart-final-total">&#8377;0.00</strong></div>
+      <div class="cart-total-row cart-final">
+        <strong>Total</strong>
+        <strong id="cart-final-total">&#8377;0</strong>
+      </div>
       <p class="payment-note">Payment collected at delivery</p>
       <button class="place-order-btn" id="place-order-btn" disabled>Proceed to Checkout</button>
       <button class="continue-shopping" type="button" id="continue-shopping">Continue Shopping</button>
     </div>
   </dialog>
 
-  <!-- ══ BRANDING DIMENSION MODAL ══════════════════════════════ -->
+  <!-- ══ BRANDING DIMENSION MODAL ══ -->
   <div class="modal-overlay" id="branding-modal-overlay"></div>
-  <div class="login-modal" id="branding-modal" role="dialog" aria-modal="true" aria-labelledby="branding-modal-title"
-    style="max-width:400px;">
+  <div class="login-modal" id="branding-modal" role="dialog" aria-modal="true" aria-labelledby="branding-modal-title" style="max-width:400px;">
     <div class="modal-header">
-      <h3 id="branding-modal-title">🖼️ Set Image Size</h3>
-      <button class="modal-close" id="branding-modal-close" aria-label="Close">✕</button>
+      <h3 id="branding-modal-title">Set Image Size</h3>
+      <button class="modal-close" id="branding-modal-close" aria-label="Close">&#10005;</button>
     </div>
     <p class="modal-sub">Specify the dimensions for your owner logo profile.</p>
-
     <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin:20px 0;">
       <div class="modal-field">
         <label for="branding-width">Width (px)</label>
@@ -229,30 +377,24 @@
         <input type="number" id="branding-height" value="250" min="50" max="1000">
       </div>
     </div>
-
     <div style="display:flex; gap:12px;">
-      <button class="modal-submit-btn" id="branding-finalize-btn" style="flex:2;">Apply & Upload</button>
+      <button class="modal-submit-btn" id="branding-finalize-btn" style="flex:2;">Apply &amp; Upload</button>
       <button class="btn-ghost" id="branding-cancel-btn" style="flex:1; border-radius:12px;">Cancel</button>
     </div>
   </div>
 
-  <!-- ══ RATING MODAL ══════════════════════════════════════ -->
+  <!-- ══ RATING MODAL ══ -->
   <div class="modal-overlay" id="rating-modal-overlay"></div>
-  <div class="login-modal" id="rating-modal" role="dialog" aria-modal="true" aria-labelledby="rating-modal-title"
-    style="max-width:400px; text-align:center;">
+  <div class="login-modal" id="rating-modal" role="dialog" aria-modal="true" aria-labelledby="rating-modal-title" style="max-width:400px; text-align:center;">
     <div class="modal-header">
-      <h3 id="rating-modal-title" style="width:100%; text-align:center;">🌟 Rate Your Order</h3>
-      <button class="modal-close" id="rating-modal-close" aria-label="Close"
-        style="position:absolute; right:20px; top:20px;">✕</button>
+      <h3 id="rating-modal-title" style="width:100%; text-align:center;">Rate Your Order</h3>
+      <button class="modal-close" id="rating-modal-close" aria-label="Close" style="position:absolute; right:20px; top:20px;">&#10005;</button>
     </div>
     <p class="modal-sub">How was your chicken today? Your feedback helps us grow!</p>
-
     <div class="star-rating" id="star-rating-container"
       style="font-size: 3rem; letter-spacing: 8px; margin-bottom: 24px; padding: 10px; -webkit-tap-highlight-color: transparent;">
-      <span data-value="1">★</span><span data-value="2">★</span><span data-value="3">★</span><span
-        data-value="4">★</span><span data-value="5">★</span>
+      <span data-value="1">&#9733;</span><span data-value="2">&#9733;</span><span data-value="3">&#9733;</span><span data-value="4">&#9733;</span><span data-value="5">&#9733;</span>
     </div>
-
     <form id="rating-form">
       <div class="modal-field">
         <label for="rating-comment">Brief Comment (Optional)</label>
@@ -264,7 +406,7 @@
 
   <div id="toast" role="status"></div>
 
-  <!-- ══ CUSTOMER DETAILS MODAL ══════════════════════════════ -->
+  <!-- ══ CUSTOMER DETAILS MODAL ══ -->
   <div class="modal fade checkout-modal" id="order-modal" tabindex="-1" aria-labelledby="order-modal-title">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
@@ -276,36 +418,41 @@
           <p id="checkout-summary" class="checkout-summary"></p>
           <div class="modal-error" role="alert" id="order-modal-error" style="display:none;"></div>
           <form id="order-details-form" class="vstack gap-3" novalidate>
-            <div><label class="form-label" for="cust-name">Full name</label>
-              <input class="form-control" type="text" id="cust-name" autocomplete="name" required></div>
-            <div><label class="form-label" for="cust-mobile">Mobile number</label>
-              <input class="form-control" type="tel" id="cust-mobile" autocomplete="tel-national" inputmode="numeric" maxlength="10" required></div>
-            <div><label class="form-label" for="cust-address">Delivery address</label>
-              <textarea class="form-control" id="cust-address" autocomplete="street-address" rows="3" required></textarea></div>
+            <div>
+              <label class="form-label" for="cust-name">Full name</label>
+              <input class="form-control" type="text" id="cust-name" autocomplete="name" required>
+            </div>
+            <div>
+              <label class="form-label" for="cust-mobile">Mobile number</label>
+              <input class="form-control" type="tel" id="cust-mobile" autocomplete="tel-national" inputmode="numeric" maxlength="10" required>
+            </div>
+            <div>
+              <label class="form-label" for="cust-address">Delivery address</label>
+              <textarea class="form-control" id="cust-address" autocomplete="street-address" rows="3" required></textarea>
+            </div>
             <button type="submit" class="farm-button w-100" id="order-confirm-btn" disabled>Place Order</button>
           </form>
         </div>
       </div>
     </div>
   </div>
+
   <dialog class="farm-dialog" id="order-confirmation" aria-labelledby="confirmation-title">
-    <form method="dialog"><button class="dialog-close" aria-label="Close confirmation">×</button></form>
+    <form method="dialog"><button class="dialog-close" aria-label="Close confirmation">&times;</button></form>
     <h2 id="confirmation-title">Order placed</h2>
     <p>Your order has been sent to RK Farms. Payment is collected at delivery.</p>
     <a class="farm-button" href="https://wa.me/919290053193" target="_blank" rel="noopener">Message the Store on WhatsApp</a>
   </dialog>
-  <!-- ══ EDIT PRODUCT MODAL ══════════════════════════════════ -->
+
+  <!-- ══ EDIT PRODUCT MODAL ══ -->
   <div class="modal-overlay" id="edit-modal-overlay"></div>
-  <div class="login-modal" id="edit-modal" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title"
-    style="max-width:460px;">
+  <div class="login-modal" id="edit-modal" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title" style="max-width:460px;">
     <div class="modal-header">
-      <h3 id="edit-modal-title">✏️ Edit Product</h3>
-      <button class="modal-close" id="edit-modal-close" aria-label="Close">✕</button>
+      <h3 id="edit-modal-title">Edit Product</h3>
+      <button class="modal-close" id="edit-modal-close" aria-label="Close">&#10005;</button>
     </div>
     <p class="modal-sub">Update the product name, price, weight, or image.</p>
-
     <div class="modal-error" id="edit-modal-error" style="display:none;"></div>
-
     <form id="edit-product-form" novalidate>
       <input type="hidden" id="edit-prod-id">
       <div class="modal-field">
@@ -313,7 +460,7 @@
         <input type="text" id="edit-name" required>
       </div>
       <div class="modal-field">
-        <label for="edit-price">Price (₹) *</label>
+        <label for="edit-price">Price (&#8377;) *</label>
         <input type="number" id="edit-price" min="0" step="0.01" required>
       </div>
       <div class="modal-field">
@@ -331,18 +478,17 @@
         <label for="edit-image">Product Image (optional)</label>
         <label for="edit-image" class="apf-image-label" id="edit-image-label"
           style="border:1.5px dashed var(--border);padding:10px;display:block;text-align:center;border-radius:10px;cursor:pointer;color:var(--text-light);background:#fafafa;">
-          📷 Click to upload new image
+          Click to upload new image
         </label>
         <input type="file" id="edit-image" accept="image/*" style="display:none;">
         <img id="edit-image-preview" src="" alt="Preview"
           style="display:none;width:100%;max-height:160px;object-fit:cover;border-radius:10px;margin-top:8px;border:1.5px solid var(--border);">
       </div>
-      <button type="submit" class="modal-submit-btn" id="edit-confirm-btn" style="margin-top:20px;">
-        Save Changes
-      </button>
+      <button type="submit" class="modal-submit-btn" id="edit-confirm-btn" style="margin-top:20px;">Save Changes</button>
     </form>
   </div>
 
+  <!-- ══ PREMIUM FOOTER ══ -->
   <footer class="farm-footer">
     <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="position-absolute" aria-hidden="true" focusable="false">
       <!-- Bootstrap Icons v1.13.1. License in css/bootstrap.LICENSE.txt. -->
@@ -365,71 +511,116 @@
       <symbol id="footer-envelope" viewBox="0 0 16 16">
         <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z"/>
       </symbol>
+      <symbol id="footer-whatsapp" viewBox="0 0 16 16">
+        <path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232"/>
+      </symbol>
+      <symbol id="footer-house" viewBox="0 0 16 16">
+        <path d="M8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4.5a.5.5 0 0 0 .5-.5v-4h2v4a.5.5 0 0 0 .5.5H14a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293zM2.5 14V7.707l5.5-5.5 5.5 5.5V14H10v-4a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5v4z"/>
+      </symbol>
+      <symbol id="footer-bag" viewBox="0 0 16 16">
+        <path d="M8 1a2.5 2.5 0 0 1 2.5 2.5V4h-5v-.5A2.5 2.5 0 0 1 8 1m3.5 3v-.5a3.5 3.5 0 1 0-7 0V4H1v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4zM2 5h12v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/>
+      </symbol>
+      <symbol id="footer-grid" viewBox="0 0 16 16">
+        <path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5zM2.5 2a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5zm6.5.5A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5zM1 10.5A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5zm6.5.5A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5z"/>
+      </symbol>
+      <symbol id="footer-cart-icon" viewBox="0 0 16 16">
+        <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5M3.102 4l1.313 7h8.17l1.313-7zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4m7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4m-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2m7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/>
+      </symbol>
+      <symbol id="footer-person-badge" viewBox="0 0 16 16">
+        <path d="M6.5 2a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1zM11 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/>
+        <path d="M4.5 0A2.5 2.5 0 0 0 2 2.5V14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V2.5A2.5 2.5 0 0 0 11.5 0zM3 2.5A1.5 1.5 0 0 1 4.5 1h7A1.5 1.5 0 0 1 13 2.5v10.795a4.2 4.2 0 0 0-.776-.492C11.392 12.387 10.063 12 8 12s-3.392.387-4.224.803a4.2 4.2 0 0 0-.776.492z"/>
+      </symbol>
+      <symbol id="footer-shield-lock" viewBox="0 0 16 16">
+        <path d="M5.338 1.59a61 61 0 0 0-2.837.856.48.48 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.7 10.7 0 0 0 2.287 2.233c.346.244.652.42.893.533q.18.085.293.118a1 1 0 0 0 .101.025 1 1 0 0 0 .1-.025q.114-.034.294-.118c.24-.113.547-.29.893-.533a10.7 10.7 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524zM5.072.56C6.157.265 7.31 0 8 0s1.843.265 2.928.56c1.11.3 2.229.655 2.887.87a1.54 1.54 0 0 1 1.044 1.262c.596 4.477-.787 7.795-2.465 9.99a11.8 11.8 0 0 1-2.517 2.453 7 7 0 0 1-1.048.625c-.28.132-.581.24-.829.24s-.548-.108-.829-.24a7 7 0 0 1-1.048-.625 11.8 11.8 0 0 1-2.517-2.453C1.928 10.487.545 7.169 1.141 2.692A1.54 1.54 0 0 1 2.185 1.43 63 63 0 0 1 5.072.56"/>
+        <path d="M9.5 6.5a1.5 1.5 0 0 1-1 1.415l.385 1.99a.5.5 0 0 1-.491.595h-.788a.5.5 0 0 1-.49-.595l.384-1.99a1.5 1.5 0 1 1 2-1.415"/>
+      </symbol>
     </svg>
-    <div class="container-fluid footer-container">
-      <div class="row gy-4 gx-4 gx-xl-5 farm-footer-columns">
-        <section class="col-12 col-sm-6 col-lg-3" aria-labelledby="footer-brand-title">
-          <a href="#home" class="footer-brand">
-            <img src="images/logo.jpg" width="48" height="48" alt="" loading="lazy">
-            <span class="footer-brand-name" id="footer-brand-title">RK Farms</span>
+
+    <div class="footer-container">
+      <div class="footer-grid">
+        <section class="footer-col" aria-labelledby="footer-brand-title">
+          <a href="#home" class="footer-logo-badge">
+            <img src="images/logo.jpg" width="52" height="52" alt="Farm2Buy - RK Farms logo" loading="lazy">
           </a>
-          <p class="footer-tagline">Fresh From Farm to Your Home.</p>
-          <p>Fresh chicken and poultry from RK Farms in Ongole.</p>
-          <p class="footer-detail footer-location"><svg class="footer-icon" aria-hidden="true" focusable="false"><use href="#footer-geo-alt"></use></svg><span>Ongole, Andhra Pradesh</span></p>
+          <h2 class="footer-brand-title" id="footer-brand-title">RK Farms</h2>
+          <p class="footer-muted-copy">Fresh From Farm to Your Home.</p>
+          <p class="footer-detail footer-origin"><svg class="footer-icon" aria-hidden="true" focusable="false"><use href="#footer-geo-alt"></use></svg><span>Ongole, Andhra Pradesh.</span></p>
         </section>
 
-        <section class="col-12 col-sm-6 col-lg-4" id="locations" aria-labelledby="footer-locations-title">
-          <h2 class="footer-brand-name" id="footer-locations-title">Farm2Buy</h2>
-          <p class="footer-tagline">Fresh. Reliable. Delicious.</p>
-          <p class="footer-founder"><span>Founder</span> <strong>Pallapolu Ravi Kumar Reddy</strong></p>
+        <section class="footer-col" id="locations" aria-labelledby="footer-locations-title">
+          <h2 class="footer-brand-title" id="footer-locations-title">Farm2Buy</h2>
+          <p class="footer-muted-copy">Fresh. Reliable. Delicious.</p>
+          <p class="footer-founder">Founder &middot; <strong>Pallapolu Ravi Kumar Reddy</strong></p>
           <address class="footer-address-list">
-            <a class="footer-detail" href="https://www.google.com/maps/search/?api=1&amp;query=Shop+No.+1%2C+Kotha+Market%2C+Janu%E2%80%99s+Sneha+Fresh+Chicken%2C+near+New+Ongole+Bus+Stand%2C+Ongole%2C+Prakasam+district%2C+AP+523001">
+            <a class="footer-detail" href="https://www.google.com/maps/search/?api=1&amp;query=Shop+No.+1%2C+Kotha+Market%2C+Janu%E2%80%99s+Sneha+Fresh+Chicken%2C+near+New+Ongole+Bus+Stand%2C+Ongole%2C+Prakasam+district%2C+AP+523001" target="_blank" rel="noopener">
               <svg class="footer-icon" aria-hidden="true" focusable="false"><use href="#footer-geo-alt"></use></svg>
-              <span><strong>Janu's Sneha Fresh Chicken</strong><span>Shop No. 1, Kotha Market, near New Ongole Bus Stand, Ongole, Prakasam, Andhra Pradesh &ndash; 523001.</span></span>
+              <span><strong>Janu's Sneha Fresh Chicken</strong><span>Shop No. 1, Kotha Market, near New Ongole Bus Stand, Ongole, AP &ndash; 523001.</span></span>
             </a>
-            <a class="footer-detail" href="https://www.google.com/maps/search/?api=1&amp;query=R.K.+Reddy+Sneha+Fresh+Chicken%2C+near+Sky+Dhaba%2C+beside+the+new+flyover%2C+Koppolu+Road%2C+Dreams+Nagar%2C+Ongole%2C+AP">
+            <a class="footer-detail" href="https://www.google.com/maps/search/?api=1&amp;query=R.K.+Reddy+Sneha+Fresh+Chicken%2C+near+Sky+Dhaba%2C+beside+the+new+flyover%2C+Koppolu+Road%2C+Dreams+Nagar%2C+Ongole%2C+AP" target="_blank" rel="noopener">
               <svg class="footer-icon" aria-hidden="true" focusable="false"><use href="#footer-geo-alt"></use></svg>
-              <span><strong>R.K. Reddy Sneha Fresh Chicken</strong><span>Near Sky Dhaba, beside New Flyover, Koppolu Road, Dreams Nagar, Ongole, Andhra Pradesh.</span></span>
+              <span><strong>R.K. Reddy Sneha Fresh Chicken</strong><span>Near Sky Dhaba, beside New Flyover, Koppolu Road, Dreams Nagar, Ongole, AP.</span></span>
             </a>
           </address>
         </section>
 
-        <nav class="col-12 col-sm-6 col-lg-2" aria-labelledby="footer-links-title">
+        <nav class="footer-col" aria-labelledby="footer-links-title">
           <h2 class="footer-heading" id="footer-links-title">Quick Links</h2>
           <ul class="list-unstyled footer-links">
-            <li><a href="#home">Home</a></li>
-            <li><a href="#shop">Shop Products</a></li>
-            <li><a href="#categories">Categories</a></li>
-            <li><button type="button" id="footer-cart">Cart</button></li>
-            <li><a href="#contact">Contact Us</a></li>
+            <li><a href="#home"><svg class="footer-icon" aria-hidden="true" focusable="false"><use href="#footer-house"></use></svg><span>Home</span></a></li>
+            <li><a href="#shop"><svg class="footer-icon" aria-hidden="true" focusable="false"><use href="#footer-bag"></use></svg><span>Shop Products</span></a></li>
+            <li><button type="button" data-footer-category="chicken"><svg class="footer-icon" aria-hidden="true" focusable="false"><use href="#footer-grid"></use></svg><span>Fresh Chicken</span></button></li>
+            <li><button type="button" data-footer-category="country"><svg class="footer-icon" aria-hidden="true" focusable="false"><use href="#footer-grid"></use></svg><span>Country Chicken</span></button></li>
+            <li><button type="button" data-footer-category="eggs"><svg class="footer-icon" aria-hidden="true" focusable="false"><use href="#footer-grid"></use></svg><span>Farm Fresh Eggs</span></button></li>
+            <li><button type="button" data-footer-category="pickles"><svg class="footer-icon" aria-hidden="true" focusable="false"><use href="#footer-grid"></use></svg><span>Pickles</span></button></li>
+            <li><button type="button" id="footer-cart"><svg class="footer-icon" aria-hidden="true" focusable="false"><use href="#footer-cart-icon"></use></svg><span>Your Cart</span></button></li>
           </ul>
         </nav>
 
-        <section class="col-12 col-sm-6 col-lg-3" id="contact" aria-labelledby="footer-contact-title">
+        <section class="footer-col" id="contact" aria-labelledby="footer-contact-title">
           <h2 class="footer-heading" id="footer-contact-title">Portal Access</h2>
-          <ul class="list-unstyled footer-links footer-portal-links">
-            <li><a href="worker-login.html">Worker Login</a></li>
-            <li><a href="admin-login.html">Admin Login</a></li>
+          <ul class="list-unstyled footer-links">
+            <li><a href="worker-login.html"><svg class="footer-icon" aria-hidden="true" focusable="false"><use href="#footer-person-badge"></use></svg><span>Worker Login</span></a></li>
+            <li><a href="admin-login.html"><svg class="footer-icon" aria-hidden="true" focusable="false"><use href="#footer-shield-lock"></use></svg><span>Admin Login</span></a></li>
           </ul>
-          <h3 class="footer-heading footer-support-heading">Customer Support</h3>
+
+          <h3 class="footer-heading footer-subheading">Customer Support</h3>
           <address class="footer-address-list">
-            <a class="footer-detail" href="tel:9290053193"><svg class="footer-icon" aria-hidden="true" focusable="false"><use href="#footer-telephone"></use></svg><span>9290053193</span></a>
-            <a class="footer-detail" href="tel:9059913613"><svg class="footer-icon" aria-hidden="true" focusable="false"><use href="#footer-telephone"></use></svg><span>9059913613</span></a>
-            <a class="footer-detail" href="mailto:pallapoluravikumar3@gmail.com"><svg class="footer-icon" aria-hidden="true" focusable="false"><use href="#footer-envelope"></use></svg><span>pallapoluravikumar3@gmail.com</span></a>
+            <a class="footer-detail" href="tel:9290053193">
+              <svg class="footer-icon" aria-hidden="true" focusable="false"><use href="#footer-telephone"></use></svg>
+              <span>9290053193</span>
+            </a>
+            <a class="footer-detail" href="tel:9059913613">
+              <svg class="footer-icon" aria-hidden="true" focusable="false"><use href="#footer-telephone"></use></svg>
+              <span>9059913613</span>
+            </a>
+            <a class="footer-detail" href="mailto:pallapoluravikumar3@gmail.com">
+              <svg class="footer-icon" aria-hidden="true" focusable="false"><use href="#footer-envelope"></use></svg>
+              <span>pallapoluravikumar3@gmail.com</span>
+            </a>
+            <a class="footer-detail" href="https://wa.me/919290053193" target="_blank" rel="noopener">
+              <svg class="footer-icon" aria-hidden="true" focusable="false"><use href="#footer-whatsapp"></use></svg>
+              <span>WhatsApp Support</span>
+            </a>
           </address>
         </section>
       </div>
 
       <div class="footer-bottom">
         <p class="footer-copyright">&copy; <span id="copyright-year"></span> Farm2Buy. All rights reserved.</p>
+        <div class="footer-bottom-links">
+          <a href="#locations">Store Locations</a>
+          <span aria-hidden="true">&middot;</span>
+          <a href="#contact">Customer Support</a>
+        </div>
         <button class="footer-developer-button" type="button" data-bs-toggle="modal" data-bs-target="#developer-modal" aria-haspopup="dialog">
           <svg class="footer-icon" aria-hidden="true" focusable="false"><use href="#footer-code-slash"></use></svg>
-          Developer
+          <span>Developer</span>
         </button>
       </div>
     </div>
   </footer>
 
+  <!-- ══ DEVELOPER MODAL ══ -->
   <div class="modal fade developer-modal" id="developer-modal" tabindex="-1" aria-labelledby="developer-modal-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
@@ -443,14 +634,15 @@
             </div>
           </div>
           <ul class="list-unstyled developer-links">
-            <li><a class="developer-link" href="https://github.com/parapoojansri-hue"><svg class="footer-icon" aria-hidden="true" focusable="false"><use href="#footer-github"></use></svg><span>GitHub</span></a></li>
-            <li><a class="developer-link" href="https://instagram.com/_poojan.chowdhary_"><svg class="footer-icon" aria-hidden="true" focusable="false"><use href="#footer-instagram"></use></svg><span>Instagram</span></a></li>
+            <li><a class="developer-link" href="https://github.com/parapoojansri-hue" target="_blank" rel="noopener"><svg class="footer-icon" aria-hidden="true" focusable="false"><use href="#footer-github"></use></svg><span>GitHub</span></a></li>
+            <li><a class="developer-link" href="https://instagram.com/_poojan.chowdhary_" target="_blank" rel="noopener"><svg class="footer-icon" aria-hidden="true" focusable="false"><use href="#footer-instagram"></use></svg><span>Instagram</span></a></li>
             <li><a class="developer-link" href="tel:8309529483" aria-label="Call Poojan Sri at 8309529483"><svg class="footer-icon" aria-hidden="true" focusable="false"><use href="#footer-telephone"></use></svg><span>8309529483</span></a></li>
           </ul>
         </div>
       </div>
     </div>
   </div>
+
   <script defer src="js/bootstrap.min.js"></script>
   <script type="module" src="js/customer.js"></script>
 </body>

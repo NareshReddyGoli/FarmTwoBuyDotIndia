@@ -30,11 +30,34 @@ const LEGACY_PHOTOS = new Map([
 
 const DEFAULT_IMG = 'images/logo.jpg';
 
+function isValidRemoteOrRelativeUrl(url) {
+  if (typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\b/i.test(trimmed)) return false;
+  return true;
+}
+
+function matchProductPhotoKey(name) {
+  const exact = PRODUCT_PHOTOS.get(name);
+  if (exact) return exact;
+  if (/\bpickle\b/i.test(name)) return 'chicken-pickle';
+  if (/\begg\b/i.test(name)) return 'country-eggs';
+  if (/\b(sonali|natu kodi|country|desi)\b/i.test(name)) return 'sonali-chicken';
+  if (/\b(keema|mince)\b/i.test(name)) return 'chicken-keema';
+  if (/\b(breast|boneless)\b/i.test(name)) return 'chicken-breast';
+  if (/\b(curry|chicken)\b/i.test(name)) return 'curry-cut';
+  return '';
+}
+
 function getProductImage(product) {
   const name = String(product.name ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const source = product.imageUrl || product.image;
-  const localPhoto = PRODUCT_PHOTOS.get(name) || LEGACY_PHOTOS.get(source);
-  return localPhoto ? `images/${localPhoto}.webp` : source || DEFAULT_IMG;
+  const localPhoto = matchProductPhotoKey(name) || LEGACY_PHOTOS.get(source);
+  if (isValidRemoteOrRelativeUrl(source) && !LEGACY_PHOTOS.has(source) && !source.endsWith('logo.jpg')) {
+    return source;
+  }
+  return localPhoto ? `images/${localPhoto}.webp` : DEFAULT_IMG;
 }
 
 let cart          = [];
@@ -42,7 +65,7 @@ let productsCache = [];
 let isAdminMode   = false;
 
 // ── DOM refs – Shop ───────────────────────────────────────────
-const productContainer  = document.getElementById('product-container');
+const productContainer  = document.getElementById('productsGrid') || document.getElementById('product-container');
 const cartItemsWrap     = document.getElementById('cart-items-wrap');
 const cartEmptyMsg      = document.getElementById('cart-empty-msg');
 const cartTotalEl       = document.getElementById('cart-total');
@@ -444,11 +467,13 @@ if (editConfirmBtn && editProductForm) {
 // ══════════════════════════════════════════════════════
 
 const searchInput = document.getElementById('product-search');
-const categoryList = document.getElementById('category-list');
+const mobileSearchInput = document.getElementById('mobile-product-search');
+const mobileSearchToggle = document.getElementById('mobile-search-toggle');
+const mobileSearchBar = document.getElementById('mobile-search-bar');
+const mobileClearSearch = document.getElementById('mobile-clear-search');
+const categoryList = document.getElementById('categories');
 const catalogHeading = document.getElementById('catalog-title');
 const catalogStatus = document.getElementById('catalog-status');
-const catalogGroups = document.getElementById('catalog-groups');
-const headerCategories = document.getElementById('header-categories');
 const clearSearch = document.getElementById('clear-search');
 const priceSort = document.getElementById('price-sort');
 const availableOnly = document.getElementById('available-only');
@@ -456,16 +481,22 @@ const mobileCartBar = document.getElementById('mobile-cart-bar');
 const detailDialog = document.getElementById('product-details');
 const detailContent = document.getElementById('detail-content');
 const menu = document.getElementById('store-menu');
-const money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
+const moneyWhole = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+const moneyDecimal = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 let selectedCategory = '';
 let catalogLoaded = false;
 let cartTrigger = cartToggleBtn;
 
+function formatPrice(value) {
+  if (!Number.isFinite(value)) return 'Price unavailable';
+  return Number.isInteger(value) ? moneyWhole.format(value) : moneyDecimal.format(value);
+}
+
 const productCollections = [
-  { id: 'chicken', label: 'Fresh Chicken', heading: 'Fresh Chicken' },
-  { id: 'country', label: 'Country Chicken', heading: 'Country Chicken' },
-  { id: 'eggs', label: 'Eggs', heading: 'Farm Fresh Eggs' },
-  { id: 'pickles', label: 'Pickles', heading: 'Homemade Pickles' }
+  { id: 'chicken', label: 'Fresh Chicken' },
+  { id: 'country', label: 'Country Chicken' },
+  { id: 'eggs', label: 'Farm Fresh Eggs' },
+  { id: 'pickles', label: 'Pickles' }
 ];
 let visibleCategories = [];
 
@@ -477,6 +508,50 @@ function categoryLabel(category) {
   return productCollections.find(collection => collection.id === category)?.label
     ?? ({ best: 'Popular Products', offers: 'Offers', regular: 'Farm Shop', daily: 'Daily Specials' })[category]
     ?? category.replace(/[-_]/g, ' ');
+}
+
+function cardCategoryLabel(product) {
+  const collectionId = poultryCollection(product);
+  if (collectionId) return categoryLabel(collectionId);
+  return categoryLabel(categoryOf(product));
+}
+
+function formatDisplayName(rawName) {
+  const cleaned = String(rawName || 'Farm product').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return cleaned
+    .split(' ')
+    .map(word => {
+      if (/^\(.*\)$/.test(word)) {
+        const inner = word.slice(1, -1);
+        return `(${inner.charAt(0).toUpperCase()}${inner.slice(1).toLowerCase()})`;
+      }
+      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+    })
+    .join(' ');
+}
+
+function formatProductMeta(product) {
+  const parts = [];
+  const weight = String(product.weight ?? '').trim();
+  if (weight) parts.push(weight);
+
+  const pieces = String(product.pieces ?? '').trim();
+  if (pieces) {
+    parts.push(/^\d+$/.test(pieces) ? `${pieces} pcs` : pieces);
+  }
+
+  const serves = String(product.serves ?? '').trim();
+  if (serves) {
+    if (/^\d+(?:\s*-\s*\d+)?$/.test(serves)) {
+      parts.push(`Serves ${serves}`);
+    } else if (/^(serves|daily|for)\b/i.test(serves)) {
+      parts.push(serves);
+    } else {
+      parts.push(`Serves ${serves}`);
+    }
+  }
+
+  return parts.map(escHtml).join(' · ');
 }
 
 function productPrice(product) {
@@ -527,7 +602,7 @@ function closeCart() {
 
 cartToggleBtn.addEventListener('click', openCart);
 for (const id of ['mobile-cart', 'view-cart', 'footer-cart']) {
-  document.getElementById(id).addEventListener('click', openCart);
+  document.getElementById(id)?.addEventListener('click', openCart);
 }
 cartCloseBtn.addEventListener('click', closeCart);
 document.getElementById('continue-shopping').addEventListener('click', closeCart);
@@ -553,37 +628,71 @@ document.querySelectorAll('[data-more]').forEach(button => {
 menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => storeMenu.hide()));
 menu.addEventListener('hidden.bs.offcanvas', () => menuTrigger?.focus({ preventScroll: true }));
 document.getElementById('copyright-year').textContent = new Date().getFullYear();
-document.getElementById('store-search').addEventListener('submit', event => {
-  event.preventDefault();
-  document.getElementById('shop').scrollIntoView();
-});
-function updateSearch() {
-  clearSearch.hidden = !searchInput.value;
+
+function syncSearchInputs(value, source) {
+  if (searchInput && source !== searchInput) searchInput.value = value;
+  if (mobileSearchInput && source !== mobileSearchInput) mobileSearchInput.value = value;
+  if (clearSearch) clearSearch.hidden = !value;
+  if (mobileClearSearch) mobileClearSearch.hidden = !value;
+}
+
+function updateSearch(source) {
+  const value = source?.value ?? searchInput?.value ?? mobileSearchInput?.value ?? '';
+  syncSearchInputs(value, source);
   if (catalogLoaded) renderCatalog();
 }
 
-searchInput.addEventListener('input', updateSearch);
-clearSearch.addEventListener('click', () => {
-  searchInput.value = '';
-  searchInput.focus();
-  updateSearch();
+document.getElementById('store-search')?.addEventListener('submit', event => {
+  event.preventDefault();
+  document.getElementById('shop').scrollIntoView({ behavior: 'smooth' });
 });
+document.getElementById('mobile-store-search')?.addEventListener('submit', event => {
+  event.preventDefault();
+  document.getElementById('shop').scrollIntoView({ behavior: 'smooth' });
+});
+
+searchInput?.addEventListener('input', () => updateSearch(searchInput));
+mobileSearchInput?.addEventListener('input', () => updateSearch(mobileSearchInput));
+
+clearSearch?.addEventListener('click', () => {
+  syncSearchInputs('', null);
+  searchInput?.focus();
+  if (catalogLoaded) renderCatalog();
+});
+mobileClearSearch?.addEventListener('click', () => {
+  syncSearchInputs('', null);
+  mobileSearchInput?.focus();
+  if (catalogLoaded) renderCatalog();
+});
+
+mobileSearchToggle?.addEventListener('click', () => {
+  if (!mobileSearchBar) return;
+  const isOpen = !mobileSearchBar.hidden;
+  mobileSearchBar.hidden = isOpen;
+  mobileSearchToggle.setAttribute('aria-expanded', String(!isOpen));
+  if (!isOpen) mobileSearchInput?.focus();
+});
+
 priceSort.addEventListener('change', renderCatalog);
 availableOnly.addEventListener('change', renderCatalog);
 
-const mobileNavigation = document.querySelector('.mobile-nav');
-function updateMobileNav() {
-  const current = ['#shop', '#categories'].includes(location.hash) ? location.hash : '#home';
-  mobileNavigation.querySelectorAll('a').forEach(link => {
-    if (link.hash === current) link.setAttribute('aria-current', 'location');
-    else link.removeAttribute('aria-current');
+document.querySelectorAll('[data-footer-category]').forEach(button => {
+  button.addEventListener('click', () => {
+    selectCategory(button.dataset.footerCategory, true);
   });
+});
+
+function selectCategory(category, shouldScroll = false) {
+  selectedCategory = category;
+  syncSearchInputs('', null);
+  if (catalogLoaded) renderCatalog();
+  if (shouldScroll) {
+    document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' });
+  }
 }
-window.addEventListener('hashchange', updateMobileNav);
-updateMobileNav();
 
 const storeHeader = document.querySelector('.store-header');
-const compactHeader = () => storeHeader.classList.toggle('is-compact', window.scrollY > 160);
+const compactHeader = () => storeHeader.classList.toggle('is-compact', window.scrollY > 120);
 window.addEventListener('scroll', compactHeader, { passive: true });
 compactHeader();
 
@@ -600,7 +709,6 @@ async function loadProducts() {
   } catch (error) {
     console.error('Error loading products:', error);
     catalogLoaded = false;
-    catalogGroups.replaceChildren();
     document.getElementById('catalog-tools').hidden = true;
     catalogStatus.textContent = '';
     productContainer.innerHTML = '<p class="catalog-empty" role="alert">Products are temporarily unavailable. <button class="farm-button secondary" type="button">Try again</button></p>';
@@ -615,57 +723,34 @@ function buildCategoryNavigation() {
   const extra = [...new Set(productsCache.map(categoryOf))]
     .filter(category => !['regular', 'daily', ...primary].includes(category)
       && productsCache.some(product => categoryOf(product) === category && !poultryCollection(product)));
-  visibleCategories = [...primary, ...extra, 'best', 'offers']
-    .filter(category => productsCache.some(product => matchesCategory(product, category)));
-  if (!visibleCategories.includes(selectedCategory)) selectedCategory = '';
-  document.getElementById('categories').hidden = !productsCache.length;
+  visibleCategories = [...primary, ...extra];
+
+  if (selectedCategory && !visibleCategories.includes(selectedCategory)) selectedCategory = '';
   document.getElementById('catalog-tools').hidden = !productsCache.length;
   document.getElementById('availability-filter').hidden = !productsCache.some(hasStockInfo);
   if (document.getElementById('availability-filter').hidden) availableOnly.checked = false;
   categoryList.replaceChildren();
-  headerCategories.replaceChildren(headerCategories.querySelector('a[href="#home"]'));
 
-  for (const category of [...visibleCategories, '']) {
+  const chipCategories = ['', ...visibleCategories];
+  for (const category of chipCategories) {
     const label = category ? categoryLabel(category) : 'All Products';
-    const featured = category ? productsCache.find(product => matchesCategory(product, category)) : productsCache[0];
-    for (const target of [headerCategories, categoryList]) {
-      if (target === categoryList && (!featured || ['offers', 'best'].includes(category))) continue;
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.dataset.category = category;
-      if (target === categoryList) {
-        button.className = 'category-tile';
-        const image = productImage(featured, 'category-photo');
-        image.alt = '';
-        button.append(image);
-      }
-      const text = document.createElement('span');
-      text.textContent = label;
-      button.append(text);
-      button.addEventListener('click', () => {
-        selectedCategory = category;
-        searchInput.value = '';
-        updateSearch();
-        if (location.hash !== '#shop') history.pushState(null, '', '#shop');
-        updateMobileNav();
-        document.getElementById('shop').scrollIntoView();
-      });
-      target.append(button);
-    }
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'category-chip';
+    button.dataset.category = category;
+    button.textContent = label;
+    button.addEventListener('click', () => selectCategory(category, false));
+    categoryList.append(button);
   }
-  const contact = document.createElement('a');
-  contact.href = '#contact';
-  contact.textContent = 'Contact';
-  headerCategories.append(contact);
 }
 
 function renderCatalog() {
-  const term = searchInput.value.trim().toLowerCase();
+  const term = (searchInput?.value ?? mobileSearchInput?.value ?? '').trim().toLowerCase();
   const sort = priceSort.value;
   const items = productsCache.filter(product =>
     (!selectedCategory || matchesCategory(product, selectedCategory))
     && (!availableOnly.checked || isAvailable(product))
-    && [product.name, product.description, product.weight, categoryLabel(categoryOf(product))]
+    && [product.name, product.description, product.weight, cardCategoryLabel(product)]
       .some(value => String(value ?? '').toLowerCase().includes(term)));
 
   if (sort) {
@@ -681,42 +766,24 @@ function renderCatalog() {
   for (const button of document.querySelectorAll('[data-category]')) {
     button.setAttribute('aria-pressed', String(button.dataset.category === selectedCategory));
   }
-  catalogHeading.textContent = term ? 'Search Results'
-    : selectedCategory ? categoryLabel(selectedCategory) : 'All Products';
-  catalogStatus.textContent = `${items.length} ${items.length === 1 ? 'product' : 'products'}`;
-  catalogGroups.replaceChildren();
-  productContainer.replaceChildren();
 
-  if (!items.length) {
-    productContainer.innerHTML = '<p class="catalog-empty">No products match your selection. Try another search or adjust your filters.</p>';
-  } else if (selectedCategory || term || sort || availableOnly.checked) {
-    productContainer.append(...items.map(buildCard));
+  if (catalogHeading) {
+    catalogHeading.textContent = 'Fresh From Our Farm';
+  }
+  const countLabel = `${items.length} ${items.length === 1 ? 'product' : 'products'}`;
+  if (term) {
+    catalogStatus.textContent = `${countLabel} matching "${term}"`;
+  } else if (selectedCategory) {
+    catalogStatus.textContent = `${countLabel} in ${categoryLabel(selectedCategory)}`;
   } else {
-    const groups = new Map();
-    for (const product of items) {
-      const label = matchesCategory(product, 'best') ? 'Popular Products'
-        : productCollections.find(collection => collection.id === poultryCollection(product))?.heading
-          ?? (categoryOf(product) === 'regular' ? 'Farm Shop' : categoryLabel(categoryOf(product)));
-      if (!groups.has(label)) groups.set(label, []);
-      groups.get(label).push(product);
-    }
-    if (groups.size === 1 && groups.has('Farm Shop')) {
-      productContainer.append(...items.map(buildCard));
-    } else {
-      const order = ['Popular Products', ...productCollections.map(collection => collection.heading)];
-      for (const label of new Set([...order, ...groups.keys()])) {
-        if (!groups.has(label)) continue;
-        const section = document.createElement('section');
-        section.className = 'catalog-group';
-        const heading = document.createElement('h3');
-        heading.textContent = label;
-        const grid = document.createElement('div');
-        grid.className = 'products-row';
-        grid.append(...groups.get(label).map(buildCard));
-        section.append(heading, grid);
-        catalogGroups.append(section);
-      }
-    }
+    catalogStatus.textContent = `Showing ${countLabel}`;
+  }
+
+  productContainer.replaceChildren();
+  if (!items.length) {
+    productContainer.innerHTML = '<div class="catalog-empty"><p>No products match your selection. Try another search or select All Products.</p></div>';
+  } else {
+    productContainer.append(...items.map(buildCard));
   }
   syncQuantities();
 }
@@ -725,7 +792,7 @@ function productImage(product, className) {
   const image = document.createElement('img');
   image.className = className;
   image.src = getProductImage(product);
-  image.alt = product.name || 'Farm product';
+  image.alt = formatDisplayName(product.name || 'Farm product');
   image.loading = 'lazy';
   image.decoding = 'async';
   image.width = 800;
@@ -741,29 +808,43 @@ function productImage(product, className) {
 function pricing(product) {
   const price = productPrice(product);
   const original = Number(product.originalPrice);
-  const discount = hasOffer(product) ? Math.round((1 - price / original) * 100) : 0;
-  return `<div class="prod-pricing"><strong>${price === null ? 'Price unavailable' : money.format(price)}</strong>
-    ${hasOffer(product) ? `<s>${money.format(original)}</s>` : ''}
-    ${discount > 0 ? `<span class="offer-label">${discount}% off</span>` : ''}</div>`;
+  const priceHtml = price === null ? 'Price unavailable' : formatPrice(price);
+  return `<div class="prod-pricing"><strong>${priceHtml}</strong>${hasOffer(product) ? `<s>${formatPrice(original)}</s>` : ''}</div>`;
 }
 
 function buildCard(product) {
   const card = document.createElement('article');
   card.className = 'product-card';
-  const name = escHtml(product.name || 'Farm product');
-  const meta = [product.weight, product.pieces, product.serves].filter(Boolean).map(escHtml).join(' · ');
+  const displayName = formatDisplayName(product.name || 'Farm product');
+  const nameEsc = escHtml(displayName);
+  const catText = escHtml(cardCategoryLabel(product));
+  const meta = formatProductMeta(product);
+  const price = productPrice(product);
+  const original = Number(product.originalPrice);
+  const discount = hasOffer(product) ? Math.round((1 - price / original) * 100) : 0;
+  const available = isAvailable(product);
+  const availabilityLabel = available ? 'Available' : price === null ? 'Price unavailable' : 'Sold out';
+
   card.innerHTML = `
-    <button class="product-photo" type="button" aria-label="View ${name}"></button>
+    <div class="product-media">
+      <button class="product-photo" type="button" aria-label="View ${nameEsc}"></button>
+      ${discount > 0 ? `<span class="offer-label discount-badge">${discount}% OFF</span>` : ''}
+    </div>
     <div class="prod-info">
-      <button class="prod-name" type="button">${name}</button>
-      ${meta ? `<p class="prod-meta">${meta}</p>` : ''}
+      <span class="product-category-label">${catText}</span>
+      <button class="prod-name" type="button" title="${nameEsc}">${nameEsc}</button>
+      <p class="prod-meta">${meta || ''}</p>
       ${pricing(product)}
-      <p class="availability" data-available="${isAvailable(product)}">${isAvailable(product) ? 'Available to order' : productPrice(product) === null ? 'Price unavailable' : 'Sold out'}</p>
+      <p class="availability" data-available="${available}">
+        <span class="avail-dot" aria-hidden="true"></span>${availabilityLabel}
+      </p>
       <div class="product-quantity"></div>
     </div>`;
+
   card.querySelector('.product-photo').append(productImage(product, 'prod-img'));
   card.querySelectorAll('.product-photo, .prod-name').forEach(button => button.addEventListener('click', () => openProduct(product)));
   setupQuantity(card.querySelector('.product-quantity'), product);
+
   if (isAdminMode) {
     const actions = document.createElement('div');
     actions.className = 'product-management';
@@ -776,19 +857,25 @@ function buildCard(product) {
 }
 
 function openProduct(product) {
-  const name = escHtml(product.name || 'Farm product');
+  const displayName = formatDisplayName(product.name || 'Farm product');
+  const name = escHtml(displayName);
   const description = escHtml(product.description || product.desc || '');
-  const meta = [product.weight, product.pieces, product.serves].filter(Boolean).map(escHtml).join(' · ');
+  const meta = formatProductMeta(product);
+  const price = productPrice(product);
+  const original = Number(product.originalPrice);
+  const discount = hasOffer(product) ? Math.round((1 - price / original) * 100) : 0;
+
   detailContent.innerHTML = `<div class="detail-layout"><div class="detail-photo"></div><div class="detail-info">
+    <span class="product-category-label">${escHtml(cardCategoryLabel(product))}</span>
     <h2 id="detail-title">${name}</h2>
-    ${meta ? `<p>${meta}</p>` : ''}
-    ${description ? `<p>${description}</p>` : ''}
-    ${pricing(product)}
-    <p>${isAvailable(product) ? 'Available to order' : 'Unavailable'}</p>
+    ${meta ? `<p class="detail-meta">${meta}</p>` : ''}
+    ${description ? `<p class="detail-desc">${description}</p>` : ''}
+    <div class="detail-price-row">${pricing(product)}${discount > 0 ? `<span class="offer-label">${discount}% OFF</span>` : ''}</div>
+    <p class="availability" data-available="${isAvailable(product)}"><span class="avail-dot" aria-hidden="true"></span>${isAvailable(product) ? 'Available to order' : 'Unavailable'}</p>
     <div class="product-quantity detail-action"></div></div></div>`;
   detailContent.querySelector('.detail-photo').append(productImage(product, 'detail-image'));
   setupQuantity(detailContent.querySelector('.product-quantity'), product);
-  const related = productsCache.filter(item => item.id !== product.id && categoryOf(item) === categoryOf(product)).slice(0, 3);
+  const related = productsCache.filter(item => item.id !== product.id && poultryCollection(item) === poultryCollection(product)).slice(0, 3);
   if (related.length) {
     const list = document.createElement('section');
     list.className = 'related-products';
@@ -796,7 +883,7 @@ function openProduct(product) {
     for (const item of related) {
       const button = document.createElement('button');
       button.type = 'button';
-      button.textContent = item.name;
+      button.textContent = formatDisplayName(item.name);
       button.addEventListener('click', () => openProduct(item));
       list.lastElementChild.append(button);
     }
@@ -809,8 +896,12 @@ function openProduct(product) {
 
 function setupQuantity(container, product) {
   container.dataset.productId = product.id;
-  container.innerHTML = `<button class="farm-button add-product" type="button" ${isAvailable(product) ? '' : 'disabled'}>Add to Cart</button>
-    <div class="quantity-stepper" hidden><button type="button" aria-label="Decrease quantity">−</button><output aria-label="Quantity"></output><button type="button" aria-label="Increase quantity">+</button></div>`;
+  const available = isAvailable(product);
+  container.innerHTML = `<button class="farm-button add-product" type="button" ${available ? '' : 'disabled'}>
+      <svg class="btn-bag-icon" aria-hidden="true" viewBox="0 0 16 16"><path d="M8 1a2.5 2.5 0 0 1 2.5 2.5V4h-5v-.5A2.5 2.5 0 0 1 8 1m3.5 3v-.5a3.5 3.5 0 1 0-7 0V4H1v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4zM2 5h12v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/></svg>
+      <span>${available ? 'Add to Cart' : 'Sold Out'}</span>
+    </button>
+    <div class="quantity-stepper" hidden><button type="button" aria-label="Decrease quantity">&#8722;</button><output aria-label="Quantity"></output><button type="button" aria-label="Increase quantity">+</button></div>`;
   container.querySelector('.add-product').addEventListener('click', () => addToCart(product));
   const stepper = container.querySelector('.quantity-stepper');
   stepper.firstElementChild.addEventListener('click', () => {
@@ -857,16 +948,19 @@ function removeFromCart(index) {
 }
 
 function updateCartBadge() {
-  const total = money.format(cart.reduce((sum, item) => sum + item.price, 0));
+  const total = formatPrice(cart.reduce((sum, item) => sum + item.price, 0));
   const count = `${cart.length} ${cart.length === 1 ? 'item' : 'items'}`;
   cartCountBadge.textContent = cart.length;
-  document.getElementById('header-cart-total').textContent = total;
-  document.getElementById('mobile-cart-summary').textContent = `${count} ? ${total}`;
+  const headerCartTotal = document.getElementById('header-cart-total');
+  if (headerCartTotal) headerCartTotal.textContent = total;
+  const mobileCartSummary = document.getElementById('mobile-cart-summary');
+  if (mobileCartSummary) mobileCartSummary.textContent = `${count} · ${total}`;
   cartToggleBtn.setAttribute('aria-label', `Open cart, ${count}, ${total}`);
-  mobileCartBar.hidden = !cart.length;
+  if (mobileCartBar) mobileCartBar.hidden = !cart.length;
   cartTotalEl.textContent = total;
   document.getElementById('cart-final-total').textContent = total;
-  document.getElementById('mobile-count').textContent = cart.length || '';
+  const mobileCount = document.getElementById('mobile-count');
+  if (mobileCount) mobileCount.textContent = cart.length || '';
   syncQuantities();
 }
 
@@ -886,9 +980,9 @@ function renderCartItems(focusProduct) {
     const product = productsCache.find(product => product.id === item.productId);
     const row = document.createElement('div');
     row.className = 'cart-item';
-    row.innerHTML = `<div class="ci-info"><p class="ci-name">${escHtml(item.name)}</p><p class="ci-price">${money.format(total)}</p>
-      <div class="quantity-stepper"><button type="button" data-action="decrease" aria-label="Decrease quantity">−</button><output aria-label="Quantity">${count}</output><button type="button" data-action="increase" aria-label="Increase quantity">+</button></div></div>
-      <button class="ci-remove" data-action="remove" type="button" aria-label="Remove ${escHtml(item.name)}">×</button>`;
+    row.innerHTML = `<div class="ci-info"><p class="ci-name">${escHtml(formatDisplayName(item.name))}</p><p class="ci-price">${formatPrice(total)}</p>
+      <div class="quantity-stepper"><button type="button" data-action="decrease" aria-label="Decrease quantity">&#8722;</button><output aria-label="Quantity">${count}</output><button type="button" data-action="increase" aria-label="Increase quantity">+</button></div></div>
+      <button class="ci-remove" data-action="remove" type="button" aria-label="Remove ${escHtml(item.name)}">&times;</button>`;
     row.prepend(productImage({ name: item.name, imageUrl: item.img }, 'cart-thumbnail'));
     row.querySelector('[data-action="increase"]').disabled = !product || !isAvailable(product);
     row.querySelector('[data-action="increase"]').addEventListener('click', () => addToCart(product));
