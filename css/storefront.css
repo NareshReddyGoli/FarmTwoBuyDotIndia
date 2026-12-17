@@ -1862,15 +1862,16 @@
 .storefront .farm-footer .footer-developer-button {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 32px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--footer-secondary);
+  gap: 8px;
+  min-height: 34px;
+  padding: 6px 13px;
+  border: 1px solid rgba(201, 166, 107, 0.3);
+  border-radius: 999px;
+  background: rgba(201, 166, 107, 0.08);
+  color: #E5E7EB;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
 
 .storefront .farm-footer .footer-developer-button .footer-icon {
@@ -1880,7 +1881,9 @@
 }
 
 .storefront .farm-footer .footer-developer-button:hover {
-  color: var(--footer-text);
+  background: rgba(201, 166, 107, 0.16);
+  border-color: var(--footer-accent);
+  color: #FFFFFF;
 }
 
 @media (min-width: 768px) {
