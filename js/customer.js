@@ -696,7 +696,11 @@ const compactHeader = () => storeHeader.classList.toggle('is-compact', window.sc
 window.addEventListener('scroll', compactHeader, { passive: true });
 compactHeader();
 
-window.addEventListener('DOMContentLoaded', loadProducts);
+if (document.readyState === 'loading') {
+  window.addEventListener('DOMContentLoaded', loadProducts);
+} else {
+  loadProducts();
+}
 
 async function loadProducts() {
   productContainer.setAttribute('aria-busy', 'true');
